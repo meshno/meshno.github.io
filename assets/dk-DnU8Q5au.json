@@ -1,0 +1,116 @@
+{
+  "$schema": "country.schema.json",
+  "format": 1,
+  "id": "dk",
+  "tag": "dk",
+  "parent": "europe",
+  "always": [
+    {"region": "europe", "name": {"en": "Europe"}},
+    {"region": "eu", "parent": "europe", "name": {"en": "Europe"}}
+  ],
+  "names": {"en": "Denmark", "nb": "Danmark", "da": "Danmark"},
+  "languages": ["da", "en"],
+  "about": {
+    "summary": {"en": "Hand-drawn areas that may overlap, and layers of postcodes where they have been drawn, with the nearest airport."},
+    "convention": {"en": "The areas, postcode layers, channels and settings are those published by meshguide.dk."},
+    "reviewed": "2026-11-24",
+    "blockNote": "every area and postcode under dk, as meshguide.dk lays them out"
+  },
+  "community": [
+    {"kind": "chat", "label": {"en": "Discord"}, "url": "https://discord.gg/ceu3nmcUBK"},
+    {"kind": "guide", "label": {"en": "meshguide.dk"}, "url": "https://meshguide.dk/"},
+    {"kind": "map", "label": {"en": "Map"}, "url": "https://meshview.dk/"},
+    {"kind": "wiki", "label": {"en": "Wiki"}, "url": "https://wiki.meshnet.dk/"}
+  ],
+  "radio": {
+    "name": "EU/UK (Narrow)",
+    "band": [869.4, 869.65],
+    "maxDutyCycle": 10,
+    "maxErpDbm": 27,
+    "source": "ERC Recommendation 70-03"
+  },
+  "settings": {
+    "frequency": {"value": 869.618, "source": "MeshCore community preset EU/UK (Narrow)"},
+    "bandwidth": {"value": 62.5, "source": "MeshCore community preset EU/UK (Narrow)"},
+    "spreadingFactor": {"value": 8, "source": "MeshCore community preset EU/UK (Narrow)"},
+    "dutyCycle": {"value": 10, "source": "ERC Recommendation 70-03, 869.40-869.65 MHz"},
+    "loopDetect": {"value": "moderate", "source": "https://meshguide.dk/"},
+    "unscopedHops": {"value": 15, "source": "https://meshguide.dk/", "why": {"en": "Denmark lets messages without a region travel further."}},
+    "rxGain": {"value": "on", "source": "https://meshguide.dk/"},
+    "guestPassword": {"value": "hello", "source": "https://meshguide.dk/", "why": {"en": "Published and shared, so that anyone can query any repeater."}}
+  },
+  "place": {
+    "level": "kommune",
+    "gapKm": "gap",
+    "describe": ["kommune", "regioner"],
+    "show": ["regioner"],
+    "hint": {"en": "Close is good enough, except near the edge of an area or a postcode, where the pin decides which regions it serves."}
+  },
+  "levels": [
+    {"id": "regioner", "label": {"en": "region", "da": "region"}, "tag": null},
+    {"id": "kommune", "label": {"en": "kommune", "da": "kommune"}, "tag": null},
+    {"id": "postnummer", "label": {"en": "postcode", "da": "postnummer"}, "tag": null, "one": {}},
+    {"id": "omrade", "label": {"en": "area", "da": "område"}, "about": {"en": "A hand-drawn area. Areas may overlap."}, "tag": "{code}", "overlaps": true, "join": [{"rule": "inside"}]},
+    {"id": "postomrade", "label": {"en": "postcode", "da": "postnummer"}, "tag": null, "overlaps": true},
+    {"id": "postnr1", "label": {"en": "postcode", "da": "postnummer"}, "about": {"en": "Every postcode with the same first digit."}, "tag": "{code}", "join": [{"rule": "inside"}]},
+    {"id": "postnr2", "earlier": 7, "label": {"en": "postcode", "da": "postnummer"}, "about": {"en": "Every postcode with the same two digits, and those of postcodes close by."}, "tag": "{code}", "join": [{"rule": "inside"}, {"rule": "beside", "of": "postomrade", "km": "beside"}], "limit": {"en": "Neighbouring postcode", "nb": "Nabopostnummer"}, "limitMax": 25, "limitNote": {"en": "The first two digits of a postcode within that many km of this one's border are carried too. The default, 2 km, is what meshguide.dk uses."}},
+    {"id": "postnr3", "label": {"en": "postcode", "da": "postnummer"}, "about": {"en": "Every postcode with the same three digits."}, "tag": "{code}", "join": [{"rule": "inside"}]},
+    {"id": "postnr4", "label": {"en": "postcode", "da": "postnummer"}, "about": {"en": "One postcode."}, "tag": "{code}", "join": [{"rule": "inside"}]},
+    {"id": "lufthavn", "label": {"en": "airport", "da": "lufthavn"}, "about": {"en": "The nearest airport, by its code."}, "tag": "{code}", "join": [{"rule": "nearest", "of": "airports"}]}
+  ],
+  "abroad": {"km": "abroad", "levels": ["omrade"], "limit": {"en": "Neighbouring country", "nb": "Naboland"}},
+  "naming": {
+    "template": "DK_{postnummer|kommune}_{place}",
+    "upperCase": true,
+    "place": [
+      {"from": "places", "km": 3, "maxRank": 2},
+      {"from": "places", "km": 3, "notNamed": "kommune"}
+    ],
+    "heading": [
+      {"from": "kommune"}
+    ]
+  },
+  "channels": [
+    {"name": "europe", "region": "europe"},
+    {"name": "danmark", "region": "dk"},
+    {"name": "dk", "region": "dk"},
+    {"name": "test", "firstOf": ["dk-bhm", "dk-lo-fa", "dk-ls", "dk-aht", "dk-sms", "dk-fyn", "dk-sjl", "dk-jylland", "dk"], "note": {"en": "For testing, in your part of Denmark"}, "roam": {"en": "add it again from here in another part of Denmark"}},
+    {"name": "ping", "firstOf": ["dk-bhm", "dk-lo-fa", "dk-ls", "dk-aht", "dk-sms", "dk-fyn", "dk-sjl", "dk-jylland", "dk"], "note": {"en": "For pings, in your part of Denmark"}, "roam": {"en": "add it again from here in another part of Denmark"}},
+    {"name": "horsens", "region": "dk-horsens", "label": "Horsens"},
+    {"name": "hornslet", "region": "hornslet", "label": "Hornslet"},
+    {"name": "oestjylland", "region": "dk-oj", "label": "Østjylland"},
+    {"name": "dk-fyn", "region": "dk-fyn", "label": "Fyn"},
+    {"name": "dk-sjaelland", "region": "dk-sjl", "label": "Sjælland"},
+    {"name": "dk-fyn-svendborg", "region": "dk-fyn-svendborg", "label": "Svendborg"},
+    {"name": "dk-fyn-odense", "region": "dk-fyn-odense", "label": "Odense"},
+    {"name": "aalborg", "region": "dk-aalborg", "label": "Ålborg"},
+    {"name": "gilleleje", "region": "dk-sjl-gilleleje", "label": "Gilleleje"},
+    {"name": "nordjylland", "region": "dk-nj", "label": "Nordjylland"},
+    {"name": "fredericia", "region": "fredericia", "label": "Fredericia"},
+    {"name": "aarhus", "region": "dk-aarhus", "label": "Århus"},
+    {"name": "dk-fyn-nyborg", "region": "dk-fyn-nyborg", "label": "Nyborg"},
+    {"name": "dk-fyn-ringe", "region": "dk-fyn-ringe", "label": "Ringe"},
+    {"name": "dk-sjl-slagelse", "region": "dk-sjl-slagelse", "label": "Slagelse"},
+    {"name": "dk-sjl-soroe", "region": "dk-sjl-soroe", "label": "Sorø"},
+    {"name": "skanderborg", "region": "dk-skanderborg", "label": "Skanderborg"},
+    {"name": "jylland", "region": "dk-jylland", "label": "Jylland"},
+    {"name": "oresund", "region": "oresund", "label": "Øresund"},
+    {"name": "djursland", "region": "dk-djurs", "label": "Djursland"},
+    {"name": "dk-sjl-jyderup", "region": "dk-sjl-jyderup", "label": "Jyderup"},
+    {"name": "dk-nordsjaelland", "region": "dk-nordsjaelland", "label": "Nordsjælland"},
+    {"name": "dk-kbh", "region": "dk-kbh", "label": "København"}
+  ],
+  "map": {"view": [7.9, 54.5, 15.3, 57.9]},
+  "search": {"levels": []},
+  "examples": {
+    "place": "Gilleleje",
+    "coordinates": "56.1217, 12.3108",
+    "story": {"place": "Aarhus", "coordinates": [56.176, 10.164], "region": "dk-aarhus"}
+  },
+  "sources": [
+    {"what": {"en": "Areas, which postcodes have a layer, channels and settings"}, "name": "meshguide.dk", "url": "https://meshguide.dk/", "licence": "WTFPL 2", "licenceUrl": "https://github.com/twinoak/meshguide.dk/blob/main/LICENSE", "demands": {"en": "Nothing."}, "credit": "meshguide.dk"},
+    {"what": {"en": "The shapes of the postcode layers, which meshguide.dk took from DAWA and simplified"}, "name": "Danmarks Adressers Web API (DAWA)", "url": "https://dataforsyningen.dk/", "licence": "Vilkår for brug af frie geografiske data, 2022-12-01", "licenceUrl": "https://dataforsyningen.dk/asset/PDF/rettigheder_vilkaar/Vilk%C3%A5r%20for%20brug%20af%20frie%20geografiske%20data.pdf", "demands": {"en": "Show the credit in a reasonable place, with the dataset and when it was fetched or that it is a data service, and link to the terms. Name Styrelsen for Dataforsyning og Infrastruktur on the front page if other sources are named there. Do not seem to be approved by it. The same holds for whoever it is passed on to."}, "credit": "Indeholder data fra Styrelsen for Dataforsyning og Infrastruktur, DAWA postnumre, datatjeneste, forenklet af meshguide.dk"},
+    {"what": {"en": "Kommuner, regioner, the coast, the territory, postcodes in names, and towns, villages and districts"}, "name": "OpenStreetMap contributors", "url": "https://www.openstreetmap.org/copyright", "licence": "ODbL 1.0", "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/", "demands": {"en": "Show that the data is from OpenStreetMap contributors, with a link to openstreetmap.org/copyright, and that it is available under the licence. What is built on the data is shared under the same licence."}, "credit": "© OpenStreetMap contributors"},
+    {"what": {"en": "Airports"}, "name": "OurAirports", "url": "https://ourairports.com/", "licence": "Unlicense", "licenceUrl": "https://github.com/davidmegginson/ourairports-data/blob/main/LICENSE", "demands": {"en": "Nothing."}, "credit": "OurAirports"}
+  ]
+}

@@ -1,0 +1,60 @@
+[
+  {
+    "id": "no",
+    "names": {
+      "en": "Norway",
+      "nb": "Norge"
+    },
+    "box": [
+      4.087,
+      57.76,
+      31.762,
+      71.385
+    ],
+    "reach": 25
+  },
+  {
+    "id": "se",
+    "names": {
+      "en": "Sweden",
+      "nb": "Sverige",
+      "sv": "Sverige"
+    },
+    "box": [
+      10.593,
+      55.137,
+      24.178,
+      69.06
+    ],
+    "reach": 25
+  },
+  {
+    "id": "dk",
+    "names": {
+      "en": "Denmark",
+      "nb": "Danmark",
+      "da": "Danmark"
+    },
+    "box": [
+      7.715,
+      54.451,
+      15.551,
+      57.953
+    ],
+    "reach": 25
+  },
+  {
+    "id": "xl",
+    "names": {
+      "en": "LabLand"
+    },
+    "box": [
+      3.3,
+      56.4,
+      3.7,
+      56.6
+    ],
+    "reach": 2,
+    "lab": true
+  }
+]

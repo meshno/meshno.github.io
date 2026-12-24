@@ -1,0 +1,186 @@
+{
+ "$schema": "country.schema.json",
+ "format": 1,
+ "id": "xl",
+ "tag": "xl",
+ "always": [],
+ "names": {
+  "en": "LabLand"
+ },
+ "languages": [
+  "en"
+ ],
+ "about": {
+  "summary": {
+   "en": "An invented island for tests on a bench: the bench radio at the least power, and power saving off."
+  },
+  "convention": {
+   "en": "Made for MeshNO's own tests, and shown only with ?lab."
+  },
+  "reviewed": "2026-11-30",
+  "blockNote": "LabLand, the bench"
+ },
+ "community": [
+  {
+   "kind": "other",
+   "label": {
+    "en": "MeshNO"
+   },
+   "url": "https://meshno.github.io/"
+  }
+ ],
+ "radio": {
+  "name": "Bench",
+  "band": [
+   869.4,
+   869.65
+  ],
+  "maxDutyCycle": 10,
+  "maxErpDbm": 14,
+  "source": "ERC Recommendation 70-03, 869.40-869.65 MHz"
+ },
+ "settings": {
+  "frequency": {
+   "value": 869.475,
+   "source": "MeshNO's bench, 143 kHz below the mesh's 869.618"
+  },
+  "bandwidth": {
+   "value": 62.5,
+   "source": "MeshCore community preset EU/UK (Narrow)"
+  },
+  "spreadingFactor": {
+   "value": 8,
+   "source": "MeshCore community preset EU/UK (Narrow)"
+  },
+  "codingRate": {
+   "value": 8,
+   "source": "MeshNO's bench"
+  },
+  "dutyCycle": {
+   "value": 10,
+   "source": "ERC Recommendation 70-03, 869.40-869.65 MHz"
+  },
+  "txPower": {
+   "value": 1,
+   "source": "MeshNO's bench",
+   "why": {
+    "en": "The least, as the radios stand on one table."
+   }
+  },
+  "powerSaving": {
+   "value": "off",
+   "source": "MeshNO's bench",
+   "why": {
+    "en": "A sleeping ESP32 may need its reset button."
+   }
+  }
+ },
+ "place": {
+  "level": "district",
+  "gapKm": "gap",
+  "describe": [
+   "district",
+   "island"
+  ],
+  "hint": {
+   "en": "Anywhere on the island will do."
+  }
+ },
+ "levels": [
+  {
+   "id": "island",
+   "label": {
+    "en": "island"
+   },
+   "about": {
+    "en": "The island."
+   },
+   "tag": "xl-{code}",
+   "join": [
+    {
+     "rule": "inside"
+    }
+   ],
+   "default": true
+  },
+  {
+   "id": "district",
+   "label": {
+    "en": "district"
+   },
+   "about": {
+    "en": "A half of the island."
+   },
+   "tag": "xl-{code}",
+   "parent": "island",
+   "join": [
+    {
+     "rule": "inside"
+    },
+    {
+     "rule": "near",
+     "km": "local"
+    }
+   ],
+   "default": true,
+   "limit": {
+    "en": "Neighbouring district"
+   }
+  }
+ ],
+ "abroad": {
+  "km": 0,
+  "levels": []
+ },
+ "naming": {
+  "template": "LAB-{district} {place}",
+  "place": [
+   {
+    "from": "places",
+    "km": 3
+   }
+  ],
+  "heading": [
+   {
+    "from": "district"
+   }
+  ]
+ },
+ "channels": [
+  {
+   "name": "labland",
+   "region": "xl"
+  }
+ ],
+ "map": {
+  "view": [
+   3.1,
+   56.3,
+   3.9,
+   56.7
+  ]
+ },
+ "search": {
+  "levels": [
+   "district"
+  ]
+ },
+ "examples": {
+  "place": "Labby",
+  "coordinates": "56.45000, 3.50000"
+ },
+ "sources": [
+  {
+   "what": {
+    "en": "Everything"
+   },
+   "name": "MeshNO, invented",
+   "url": "https://meshno.github.io/",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "demands": {
+    "en": "Nothing."
+   }
+  }
+ ]
+}

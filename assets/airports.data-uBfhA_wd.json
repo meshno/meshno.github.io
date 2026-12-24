@@ -1,0 +1,6 @@
+{
+"command":"node tools/data/airports.ts",
+"datasets":[
+{"what":"Airports","name":"OurAirports","url":"https://ourairports.com/","licence":{"name":"Unlicense","url":"https://github.com/davidmegginson/ourairports-data/blob/main/LICENSE"},"files":["airports.json"],"downloads":[{"url":"https://davidmegginson.github.io/ourairports-data/airports.csv","made":"2026-11-25","fetched":"2026-11-25","sha256":"ceba1cef67fb7ddeeb8aebf52cfca29d678f0599fd46cd93b8974f9a6a67ea16"}]}
+]
+}
