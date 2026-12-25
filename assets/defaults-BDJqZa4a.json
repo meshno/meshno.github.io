@@ -1,8 +1,8 @@
 {
   "format": 1,
   "area": {
-    "name": {"en": "the Nordics", "nb": "Norden", "sv": "Norden", "da": "Norden"},
-    "levels": {"en": "kommuner, fylker, län and landsdeler"}
+    "name": {"en": "the Nordics", "nb": "Norden", "sv": "Norden", "da": "Norden", "fi": "Pohjoismaat"},
+    "levels": {"en": "kommuner, fylker, län, landsdeler and maakunnat"}
   },
   "settings": {
     "frequency": null,

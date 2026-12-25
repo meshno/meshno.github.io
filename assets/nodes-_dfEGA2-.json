@@ -598,7 +598,7 @@
 {"key":"e37259","kind":"hill","name":"SE0513","country":"se","at":[15.48656,57.88255],"height":283,"regions":["europe","eu","se","se05","se08","se06","se0513","se0512","lpi"]},
 {"key":"06e08a","kind":"hill","name":"SE2521","country":"se","at":[22.39529,67.12982],"height":350,"regions":["europe","eu","se","se25","se2521","pja"]},
 {"key":"bcd0e9","kind":"hill","name":"SE2523","country":"se","at":[21.1589,67.03314],"height":415,"regions":["europe","eu","se","se25","se2523","gev"]},
-{"key":"e3db06","kind":"hill","name":"SE2518","country":"se","at":[23.5879,66.68016],"height":338,"regions":["europe","eu","se","se25","se2518","pja"]},
+{"key":"e3db06","kind":"hill","name":"SE2518","country":"se","at":[23.5879,66.68016],"height":338,"regions":["europe","eu","se","se25","se2518","pja","fi","fi-10"]},
 {"key":"1fd064","kind":"hill","name":"SE2482","country":"se","at":[20.16641,64.80507],"height":343,"regions":["europe","eu","se","se24","se2482","se2417","sft"]},
 {"key":"cf7431","kind":"hill","name":"SE2482","country":"se","at":[20.93997,64.99618],"height":170,"regions":["europe","eu","se","se24","se25","se2482","sft"]},
 {"key":"361998","kind":"hill","name":"SE2404","country":"se","at":[20.03621,64.31045],"height":380,"regions":["europe","eu","se","se24","se2404","se2480","ume"]},

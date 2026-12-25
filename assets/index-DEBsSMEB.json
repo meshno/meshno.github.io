@@ -44,6 +44,23 @@
     "reach": 25
   },
   {
+    "id": "fi",
+    "names": {
+      "en": "Finland",
+      "nb": "Finland",
+      "sv": "Finland",
+      "da": "Finland",
+      "fi": "Suomi"
+    },
+    "box": [
+      19.0,
+      59.4,
+      31.7,
+      70.2
+    ],
+    "reach": 25
+  },
+  {
     "id": "xl",
     "names": {
       "en": "LabLand"

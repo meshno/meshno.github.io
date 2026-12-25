@@ -1,6 +1,7 @@
 [
 {"code":"aal","name":"Aalborg Airport","point":[9.84993,57.09476]},
 {"code":"aar","name":"Aarhus Airport","point":[10.61829,56.30333]},
+{"code":"abz","name":"Aberdeen International Airport","point":[-2.19778,57.2019]},
 {"code":"aes","name":"Ålesund Airport","point":[6.11085,62.56044]},
 {"code":"agh","name":"Ängelholm-Helsingborg Airport","point":[12.8471,56.2961]},
 {"code":"ajr","name":"Arvidsjaur Airport","point":[19.2819,65.5903]},
@@ -81,6 +82,7 @@
 {"code":"mol","name":"Molde Airport, Årø","point":[7.2625,62.7447]},
 {"code":"mqn","name":"Mo i Rana Airport, Røssvoll","point":[14.3014,66.3639]},
 {"code":"mxx","name":"Mora Airport","point":[14.5114,60.9579]},
+{"code":"ncl","name":"Newcastle International Airport","point":[-1.68958,55.03796]},
 {"code":"nrk","name":"Norrköping Airport","point":[16.2506,58.5863]},
 {"code":"nyo","name":"Stockholm Skavsta Airport","point":[16.91148,58.78966]},
 {"code":"ode","name":"Odense Hans Christian Andersen Airport","point":[10.32721,55.47531]},
