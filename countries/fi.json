@@ -1,0 +1,81 @@
+{
+  "$schema": "country.schema.json",
+  "format": 1,
+  "id": "fi",
+  "tag": "fi",
+  "parent": "europe",
+  "always": [
+    {"region": "europe", "name": {"en": "Europe"}},
+    {"region": "eu", "parent": "europe", "name": {"en": "Europe"}}
+  ],
+  "names": {"en": "Finland", "nb": "Finland", "sv": "Finland", "da": "Finland", "fi": "Suomi"},
+  "languages": ["fi", "sv", "en"],
+  "about": {
+    "summary": {"en": "Maakunta and kunta, one inside the other, by their official codes, with the nearest airport."},
+    "convention": {"en": "The region fi and the radio settings are those published by meshcore.fi. The regions below it are MeshNO's suggestion, and are not yet agreed in Finland."},
+    "reviewed": "2026-12-24",
+    "blockNote": "maakunta under fi, kunta under its maakunta, airport under fi"
+  },
+  "community": [
+    {"kind": "guide", "label": {"en": "meshcore.fi"}, "url": "https://meshcore.fi/en/", "for": {"en": "Guides, and the local communities."}},
+    {"kind": "chat", "label": {"en": "Discord"}, "url": "https://discord.com/invite/GHnaVAjqed"},
+    {"kind": "map", "label": {"en": "CoreScope"}, "url": "https://corescope.meshcore.fi/"}
+  ],
+  "radio": {
+    "name": "EU/UK (Narrow)",
+    "band": [869.4, 869.65],
+    "maxDutyCycle": 10,
+    "maxErpDbm": 27,
+    "source": "Traficom Regulation 15 AW/2026M, section 10.1"
+  },
+  "settings": {
+    "frequency": {"value": 869.618, "source": "https://meshcore.fi/en/repeaters/settings/"},
+    "bandwidth": {"value": 62.5, "source": "https://meshcore.fi/en/repeaters/settings/"},
+    "spreadingFactor": {"value": 8, "source": "https://meshcore.fi/en/repeaters/settings/"},
+    "dutyCycle": {"value": 10, "source": "Traficom Regulation 15 AW/2026M, 869.400-869.650 MHz"},
+    "loopDetect": {"value": "moderate", "source": "https://meshcore.fi/en/repeaters/settings/", "why": {"en": "What meshcore.fi recommends."}}
+  },
+  "place": {
+    "level": "kunta",
+    "gapKm": "gap",
+    "describe": ["kunta", "maakunta"],
+    "show": ["maakunta"],
+    "hint": {"en": "Close is good enough, except near a kunta or maakunta border, where the pin decides which regions it serves."}
+  },
+  "levels": [
+    {"id": "maakunta", "label": {"en": "maakunta", "fi": "maakunta", "sv": "landskap"}, "about": {"en": "The region, by its official number (ISO 3166-2)."}, "tag": "fi-{code}", "join": [{"rule": "inside"}, {"rule": "near", "km": "medium"}], "default": true, "limit": {"en": "Neighbouring maakunta"}},
+    {"id": "kunta", "label": {"en": "kunta", "fi": "kunta", "sv": "kommun"}, "about": {"en": "The municipality, by its official number."}, "tag": "fi-{code}", "parent": "maakunta", "join": [{"rule": "inside"}, {"rule": "near", "km": "local"}], "default": true, "limit": {"en": "Neighbouring kunta"}},
+    {"id": "postinumero", "label": {"en": "postcode", "fi": "postinumero", "sv": "postnummer"}, "tag": null, "one": {}},
+    {"id": "lentoasema", "label": {"en": "airport", "fi": "lentoasema", "sv": "flygplats"}, "about": {"en": "The nearest airport, by its code."}, "tag": "{code}", "join": [{"rule": "nearest", "of": "airports"}]}
+  ],
+  "abroad": {"km": "abroad", "levels": ["maakunta", "kunta"], "limit": {"en": "Neighbouring country"}},
+  "naming": {
+    "template": "FI-{postinumero|kunta} {place}",
+    "place": [
+      {"from": "places", "km": 3, "notNamed": "kunta"}
+    ],
+    "heading": [
+      {"from": "kunta"}
+    ]
+  },
+  "channels": [
+    {"name": "europe", "region": "europe"},
+    {"name": "finland", "region": "fi"},
+    {"every": "maakunta", "note": {"en": "The maakunta"}},
+    {"every": "kunta", "note": {"en": "The kunta"}},
+    {"name": "test", "yourOwn": "maakunta", "note": {"en": "For testing, in the maakunta"}, "roam": {"en": "add it again from here in another maakunta"}},
+    {"name": "bot", "yourOwn": "maakunta", "note": {"en": "For bots, in the maakunta"}, "roam": {"en": "add it again from here in another maakunta"}}
+  ],
+  "map": {"view": [19.1, 59.6, 31.6, 70.1]},
+  "search": {"levels": ["postinumero"]},
+  "examples": {
+    "place": "Kallio",
+    "coordinates": "60.1841, 24.9497",
+    "postcode": "00530"
+  },
+  "sources": [
+    {"what": {"en": "Kunnat, maakunnat, the coast, the territory, and towns, villages and districts"}, "name": "OpenStreetMap contributors", "url": "https://www.openstreetmap.org/copyright", "licence": "ODbL 1.0", "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/", "demands": {"en": "Show that the data is from OpenStreetMap contributors, with a link to openstreetmap.org/copyright, and that it is available under the licence. What is built on the data is shared under the same licence."}, "credit": "© OpenStreetMap contributors"},
+    {"what": {"en": "Postcode areas"}, "name": "Statistics Finland, Paavo postal code areas", "url": "https://stat.fi/en/services/statistical-data-services/geographic-data/statistical-areas/postal-code-areas", "licence": "CC BY 4.0", "licenceUrl": "https://creativecommons.org/licenses/by/4.0/", "demands": {"en": "Name Statistics Finland as the source, with a link to the licence, and say that the data has been changed."}, "credit": "Postcode areas: Statistics Finland"},
+    {"what": {"en": "Airports"}, "name": "OurAirports", "url": "https://ourairports.com/", "licence": "Unlicense", "licenceUrl": "https://github.com/davidmegginson/ourairports-data/blob/main/LICENSE", "demands": {"en": "Nothing."}, "credit": "OurAirports"}
+  ]
+}

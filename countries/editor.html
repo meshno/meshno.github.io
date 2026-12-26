@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; connect-src 'self'">
+<meta name="robots" content="noindex">
+<title>Country file editor</title>
+<style>
+@font-face { font-family: Plex; font-weight: 400; font-display: swap; src: url(plex-400.woff2), url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2); }
+@font-face { font-family: Plex; font-weight: 600; font-display: swap; src: url(plex-600.woff2), url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2); }
+:root { --bg: #fbfcf9; --card: #fff; --ink: #15211b; --muted: #4f5d55; --line: #dde2db; --accent: #0a6c62; --on-accent: #fff; --soft: #e2efeb; --warn: #9a3412; --warn-soft: #fbe9df; --near: #4a5cb0; --sea: #c3dcec; --land: #eef1e6;
+  --t0: #e8a598; --t1: #8fc1e3; --t2: #f2d16b; --t3: #a8d08d; --t4: #c9a7dd; --t5: #f4b183; --t6: #7fcdbb; --t7: #e6a4c4; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #10151b; --card: #182028; --ink: #e8edf2; --muted: #a3afbd; --line: #2c3742; --accent: #5eead4; --on-accent: #10151b; --soft: #1b3437; --warn: #f9a06b; --warn-soft: #3a241a; --near: #a9b6ff; --sea: #0d2230; --land: #1f2a30;
+  --t0: #c96f5f; --t1: #4b8fc0; --t2: #b8963a; --t3: #6b9c4e; --t4: #9068ab; --t5: #c07a45; --t6: #3f9c89; --t7: #b0638b; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Plex, system-ui, sans-serif; }
+header { position: sticky; top: 0; z-index: 2; background: var(--card); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+h1 { font-size: 16px; margin: 0 8px 0 0; } h2 { font-size: 17px; margin: 0 0 8px; } h3 { font-size: 14px; margin: 14px 0 0; } .card p { margin: 0 0 6px; }
+main { max-width: 1180px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+button, select, input, textarea { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 5px 10px; min-height: 34px; }
+button { cursor: pointer; } button:hover:not(:disabled) { border-color: var(--accent); } button:disabled { opacity: .45; cursor: default; }
+button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+a.button { display: inline-block; background: var(--accent); color: var(--on-accent); border-radius: 7px; padding: 5px 12px; text-decoration: none; } button.small { min-height: 28px; padding: 1px 8px; font-size: 13px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input, textarea { width: 100%; } input[type=checkbox] { width: auto; min-height: 0; }
+[aria-invalid=true] { border-color: var(--warn); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; } .tabs [aria-selected=true] { background: var(--soft); border-color: var(--accent); }
+.spacer { flex: 1; } .muted { color: var(--muted); } .hint { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+.problems { background: var(--warn-soft); border-color: var(--warn); } .problems ul { margin: 0; padding-left: 18px; } .problems button { border: 0; background: none; padding: 0; min-height: 0; color: var(--warn); text-align: left; text-decoration: underline; vertical-align: top; } summary .hint { font-weight: 400; }
+.chip { display: inline-block; background: var(--soft); border-radius: 20px; padding: 0 9px; font-size: 13px; white-space: nowrap; }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+a { color: var(--accent); } code { font: 13px/1.4 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+pre { font: 13px/1.5 ui-monospace, Menlo, monospace; overflow: auto; margin: 0; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; } th, td { text-align: left; vertical-align: top; padding: 5px 10px 5px 0; border-top: 1px solid var(--line); } th { color: var(--muted); font-weight: 500; font-size: 13px; border-top: 0; }
+td code { overflow-wrap: normal; } tr.own td { font-weight: 600; } tr.own td:last-child { font-weight: 400; }
+ul.tree, ul.tree ul { list-style: none; margin: 0; padding-left: 18px; border-left: 1px solid var(--line); } ul.tree { padding-left: 0; border: 0; } ul.tree li { padding: 2px 0; }
+.group { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; display: grid; gap: 10px; min-width: 0; }
+.field { display: grid; gap: 3px; min-width: 0; } .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .row > input:not([type=checkbox]), .row > .row:has(> input:not([type=checkbox])) { flex: 1; min-width: 120px; width: auto; } .row > input[size] { flex: 0 1 9em; }
+.name { font-weight: 600; font-size: 14px; } .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+details > summary { cursor: pointer; font-weight: 600; } details[open] > summary { margin-bottom: 10px; }
+.links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } header > a { text-decoration: none; font-weight: 600; } header h1 { font-weight: 500; color: var(--muted); }
+.menu { position: relative; } .menu > summary { list-style: none; font-weight: 400; border: 1px solid var(--line); border-radius: 7px; padding: 5px 10px; min-height: 34px; } .menu > summary::-webkit-details-marker { display: none; }
+.menu > div { position: absolute; right: 0; z-index: 3; display: grid; gap: 4px; width: max-content; margin-top: 6px; padding: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / 18%); } .menu button { border-color: transparent; text-align: left; }
+.edit { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; align-items: start; } .edit > div { display: grid; gap: 16px; min-width: 0; }
+.parts { display: grid; gap: 2px; position: relative; } .parts button { display: flex; gap: 6px; justify-content: space-between; align-items: center; border-color: transparent; background: none; text-align: left; } .parts [aria-current] { background: var(--soft); font-weight: 600; }
+.count { background: var(--accent); color: var(--on-accent); border-radius: 20px; padding: 0 7px; font-size: 12px; font-weight: 600; } .count.warn { background: var(--warn); color: var(--card); }
+.choice { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); } .choice.own { border-left: 3px solid var(--accent); padding-left: 12px; } .choice .name { flex: 1 1 180px; }
+.card > .field > .group, details > .field > .group, details > .field > .field > .group, .choice > .group { border: 0; padding: 0; } .group > details { border-top: 1px solid var(--line); padding-top: 10px; } .group > details:first-child { border-top: 0; padding-top: 0; }
+.more > summary { font-weight: 400; font-size: 13px; color: var(--muted); } .numbers { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; flex: 1; max-width: 560px; } .numbers label { display: grid; gap: 2px; } .side { position: sticky; top: 72px; display: grid; gap: 8px; } #found { display: grid; gap: 2px; } #found button { border-color: transparent; text-align: left; font-size: 13px; overflow-wrap: anywhere; } #found:empty { display: none; } #found:not(:empty) + nav { display: none; }
+.look { border-color: var(--near); } .look ul { margin: 0; padding-left: 18px; } .look button { border: 0; background: none; padding: 0; min-height: 0; color: var(--near); text-align: left; text-decoration: underline; vertical-align: top; } .found { animation: found 2s ease-out; border-radius: 8px; } @keyframes found { from { background: color-mix(in srgb, var(--accent) 30%, transparent); } } @media (prefers-reduced-motion: reduce) { .found { outline: 2px solid var(--accent); animation: none; } }
+input:read-only { background: none; color: var(--muted); }
+.err { color: var(--warn); font-size: 13px; margin: 2px 0 0; } textarea { field-sizing: content; min-height: 60px; resize: vertical; } .minus { color: var(--warn); } .steps { display: grid; gap: 12px; padding-left: 20px; margin: 0; }
+@media (max-width: 720px) { header { position: static; } header h1 { display: none; } .edit { grid-template-columns: minmax(0, 1fr); } .side { position: static; } header .wide { display: none; } header { gap: 6px; padding: 10px 12px; } header select { max-width: 30vw; } header button, header select, .menu > summary { padding: 5px 8px; } .parts { display: flex; flex-wrap: wrap; } .parts button { border-color: var(--line); } input, select, textarea { font-size: 16px; } }
+/* the drawing leads; the fields under it are plain */
+.edit .card, .overview .card { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 18px 0 6px; } .edit h2, .overview h2 { font-size: 21px; line-height: 1.25; font-weight: 600; } .overview { display: grid; gap: 24px; min-width: 0; } [data-figure]:empty { display: none; } [data-figure] { min-width: 0; }
+figure { margin: 0; min-width: 0; } figcaption { margin-top: 10px; max-width: 72ch; } .blank { display: grid; place-items: center; height: 440px; margin: 0; background: var(--sea); border-radius: 14px; }
+.levels { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; } .levels [aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--bg); } .levels select { margin-left: auto; max-width: 100%; }
+.maps { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); height: 460px; background: var(--sea); border-radius: 14px; overflow: hidden; } .maps > div { position: relative; min-height: 0; min-width: 0; } .maps svg { display: block; width: 100%; height: 100%; } .whole { border-right: 2px solid var(--bg); }
+.close svg { position: absolute; inset: 0; } .land { fill: var(--land); } .tile { cursor: pointer; } .rims { fill: none; stroke: var(--bg); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; } .tile:hover { filter: brightness(1.08); } .tile.far { opacity: .38; } circle.tile.own { stroke: var(--ink); stroke-width: 2; }
+.rim { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; } .halo { fill: none; stroke: var(--accent); stroke-opacity: .34; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; } .reach { fill: var(--accent); fill-opacity: .3; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; } .spot { fill: var(--ink); }
+.maps text { fill: var(--ink); stroke: var(--bg); paint-order: stroke; stroke-linejoin: round; text-anchor: middle; dominant-baseline: middle; pointer-events: none; font-family: ui-monospace, Menlo, monospace; opacity: .75; } .maps text.own { font-family: inherit; font-weight: 600; opacity: 1; } .maps .code { font-family: ui-monospace, Menlo, monospace; font-weight: 400; }
+.scale { position: absolute; left: 14px; bottom: 12px; border: 2px solid var(--ink); border-top: 0; padding: 0 4px; font-size: 13px; line-height: 1.3; text-align: center; white-space: nowrap; }
+.lengths { display: grid; gap: 2px; margin-bottom: 14px; } .lengths button { display: grid; grid-template-columns: 5em minmax(60px, 1fr) 4em minmax(0, 1.2fr); gap: 10px; align-items: center; text-align: left; background: none; border-color: transparent; padding: 3px 0; } .bar { height: 10px; display: block; } .bar i { display: block; height: 100%; min-width: 3px; background: var(--near); border-radius: 0 5px 5px 0; } .lengths .own .bar i { background: var(--accent); } .lengths .own { font-weight: 600; }
+.pieces { display: flex; flex-wrap: wrap; align-items: start; gap: 10px 3px; } .pieces > div { display: grid; gap: 8px; max-width: 100%; } .pieces b { font-size: clamp(30px, 6vw, 58px); line-height: 1.1; font-weight: 600; letter-spacing: -.02em; white-space: pre; border-bottom: 5px solid var(--line); padding-bottom: 6px; min-height: 1.25em; } .pieces .free b { border-color: var(--accent); } .pieces .slot b { color: var(--near); border-color: var(--near); border-bottom-style: dashed; } .pieces span { font-size: 13px; color: var(--muted); max-width: 22ch; }
+.room, .hour { display: flex; gap: 3px; margin-top: 18px; } .room i, .hour i { flex: 1; height: 12px; max-width: 18px; background: var(--line); border-radius: 2px; } .room .used { background: var(--accent); }
+.nests { display: grid; gap: 8px; } .nest { border: 2px solid color-mix(in srgb, var(--near) 45%, transparent); background: color-mix(in srgb, var(--near) 7%, transparent); border-radius: 18px; padding: 10px 14px 12px; display: grid; gap: 8px; min-width: 0; align-content: start; } .nest p { margin: 0; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; } .nest.many { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 9%, transparent); box-shadow: 5px 5px 0 -1px var(--bg), 5px 5px 0 1px color-mix(in srgb, var(--accent) 45%, transparent); margin: 0 6px 6px 0; } .nest.open { background: none; border-style: dashed; }
+.aside { font-size: 14px; color: var(--muted); } .nest .aside { display: block; } .inner { display: grid; gap: 10px; } .inner.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); } .tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; } .tag { min-height: 28px; padding: 1px 10px; border-radius: 20px; border-color: transparent; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 14px; }
+.hint.wrong { color: var(--warn); font-weight: 600; } .radio { display: grid; gap: 22px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); } .panel { display: grid; gap: 6px; align-content: start; text-align: left; border: 0; background: none; padding: 0; } .panel b { font-size: 21px; line-height: 1.25; } .panel:first-child { grid-column: 1 / -1; } .panel:first-child b { font-size: clamp(28px, 5vw, 44px); letter-spacing: -.02em; }
+.band { position: relative; display: block; height: 74px; border-bottom: 2px solid var(--ink); } .allowed { position: absolute; inset: 0 auto 0 0; background: var(--soft); border: solid var(--accent); border-width: 0 2px; } .signal { position: absolute; bottom: 0; height: 56px; min-width: 3px; background: var(--accent); border-radius: 5px 5px 0 0; } .band.out .signal { background: var(--warn); } .ends { position: relative; display: block; height: 20px; font-size: 13px; } .ends span { position: absolute; transform: translateX(-50%); }
+.hour { margin-top: 0; gap: 2px; } .hour i { height: 30px; max-width: none; } .hour .used { background: var(--accent); } .hour.out .used { background: var(--warn); } .hops { display: grid; gap: 4px; } .hops > span { display: grid; grid-template-columns: 9em minmax(0, 1fr) 5em; gap: 10px; align-items: center; }
+#status > p { margin: 0; }
+@media (max-width: 720px) { .parts { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; } .parts button { flex: none; } .maps { grid-template-columns: minmax(0, 1fr); grid-template-rows: 240px 340px; height: auto; } .whole { border-right: 0; border-bottom: 2px solid var(--bg); } .levels select { margin-left: 0; } .lengths button { grid-template-columns: 4.5em minmax(40px, 1fr) 4em; } .lengths .hint { grid-column: 2 / -1; margin: 0; } }
+.drop { border: 2px dashed var(--line); text-align: center; padding: 40px 16px; } body.over .drop { border-color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <a id="home" href="../?p=countries" aria-label="MeshNO">‹<span class="wide"> MeshNO</span></a>
+  <h1>Country file editor</h1>
+  <select id="pick" aria-label="Country" hidden></select>
+  <span class="spacer"></span>
+  <button id="undo" disabled>Undo</button>
+  <details class="menu" id="menu"><summary>More</summary><div>
+    <button id="redo" disabled>Redo</button>
+    <button id="copy" disabled>Copy the file</button>
+    <button id="export" disabled>Download the file</button>
+    <button id="new" hidden>New country</button>
+    <button id="openFiles">Open files</button>
+    <button id="openFolder">Open countries folder</button>
+  </div></details>
+  <button id="propose" class="main" disabled>Propose</button>
+  <input type="file" id="folder" webkitdirectory hidden><input type="file" id="files" accept=".json" multiple hidden>
+</header>
+<main id="main"><p class="muted" role="status">Getting the country files…</p></main>
+<script>
+'use strict';
+
+// ---- small helpers
+
+/** An element. Text is always set as text, never as markup: files are not trusted. */
+function h(tag, props = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === undefined || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...children.flat().filter(c => c !== null && c !== undefined && c !== false));
+  return el;
+}
+const $ = id => document.getElementById(id);
+const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const clone = v => structuredClone(v);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// ---- words: what a field is called, its unit, and what it is. What is not here has its own name and the schema's description.
+
+const WORDS = {
+  $schema: ['Schema', '', 'The rules this file follows.'], format: ['Format', '', 'The version of those rules.'], id: ['Id', '', 'The country’s two letters. Its file is named after them.'],
+  tag: ['The country’s region', '', 'Its name on air.'], parent: ['Hangs under'], always: ['Carried everywhere', '', 'Regions that every repeater in the country carries, besides the country’s own.'],
+  names: ['The country’s name', '', 'In each language.'], languages: ['Languages', '', 'By their two letters, the country’s own first.'],
+  about: ['Summary and agreement'], 'about.summary': ['Summary', '', 'What the regions are, in a sentence.'], 'about.convention': ['Who agreed on it', '', 'And where, or that it is not agreed yet.'], 'about.notes': ['Notes'], 'about.reviewed': ['Last reviewed', '', 'As 2026-12-31. Change it when you have gone through the file.'], 'about.blockNote': ['Note in the commands', '', 'A short line on how the regions hang together, in the commands to copy.'],
+  community: ['Community', '', 'Where people meet and ask.'], 'community.for': ['What it is for'], 'community.url': ['Address'], 'community.kind': ['Kind'],
+  radio: ['The band’s limits', '', 'What the radio settings are called, and what the law allows.'], 'radio.name': ['Name', '', 'What the settings are called in the app.'], 'radio.band': ['Band', 'MHz', 'From and to.'], 'radio.maxDutyCycle': ['Highest duty cycle', '%'], 'radio.maxErpDbm': ['Highest radiated power', 'dBm ERP'],
+  settings: ['Settings', '', 'What a repeater gets. Marked: what the country has chosen itself. The rest is what every country gets.'], distances: ['Distances', '', 'How far outside a region a repeater still carries it. Marked: the country’s own.'],
+  'settings.frequency': ['Frequency', 'MHz'], 'settings.bandwidth': ['Bandwidth', 'kHz'], 'settings.spreadingFactor': ['Spreading factor'], 'settings.codingRate': ['Coding rate'], 'settings.dutyCycle': ['Duty cycle', '%', 'How much of the time a repeater may send.'],
+  'settings.txPower': ['Power', 'dBm at the chip'], 'settings.agcResetInterval': ['Gain reset', 'seconds', 'How often the receiver’s gain is set again. A multiple of 4; none sends nothing.'], 'settings.femRxGain': ['Front-end receive gain', '', 'The amplifier before the radio chip, on boards that have one.'], 'settings.rxGain': ['Boosted receive gain', '', 'The radio chip’s own receive gain.'],
+  'settings.timing': ['Delays', '', 'One row for each number of neighbours: from how many, txdelay, direct.txdelay, rxdelay.'], 'settings.pathHashMode': ['Path hash', '', 'How much of its key a repeater leaves in a message’s path. More tells repeaters apart better, and leaves room for fewer hops.'], 'settings.loopDetect': ['Loop detection', '', 'A repeater drops a flood that has passed it before. Strict does so at the first sign, minimal at the last.'], 'settings.multiAcks': ['Double acknowledgements', '', 'An acknowledgement is sent twice, so that it is lost less often.'],
+  'settings.floodMax': ['Hop limit, all floods', 'hops', 'A hop is one repeater passing a message on. 64 is no limit.'], 'settings.floodMaxAdvert': ['Hop limit, adverts', 'hops'], 'settings.unscoped': ['Messages without a region'], 'settings.unscopedHops': ['Hop limit, messages without a region', 'hops'],
+  'settings.advertInterval': ['Zero-hop adverts, every', 'minutes', '0 is off; else 60 to 240.'], 'settings.floodAdvertHours': ['Flood adverts, every', 'hours', 'Between these two, by the repeater’s key.'], 'settings.powerSaving': ['Power saving'], 'settings.sharePosition': ['Share its position'], 'settings.defaultRegion': ['Default region', '', 'A level, country, or none.'], 'settings.guestPassword': ['Guest password', '', 'Public: everyone can read it here.'],
+  'distances.wide': ['Wide', 'km'], 'distances.medium': ['Medium', 'km'], 'distances.local': ['Local', 'km'], 'distances.city': ['City', 'km'], 'distances.abroad': ['Abroad', 'km', 'Across a border.'], 'distances.gap': ['Gap', 'km', 'How far from any area a place still belongs to the nearest.'], 'distances.beside': ['Beside', 'km'],
+  place: ['Finding the place', '', 'How a place is described once its pin is put.'], 'place.level': ['The level a place is in'], 'place.gapKm': ['How far outside every area still counts'], 'place.describe': ['Levels in its description'], 'place.show': ['Levels shown beside it'], 'place.hint': ['Advice on where to put the pin'],
+  levels: ['Levels', '', 'The kinds of region, broad to narrow.'], 'levels.id': ['Id', '', 'Small letters, as the rest of the file names it. The country’s data is filed under it, so one that is there already stays.'], 'levels.label': ['What it is called'], 'levels.about': ['What it is', '', 'In a sentence.'], 'levels.tag': ['Region name', '', '{code} becomes the region’s own code. None: only helps find the others.'], 'levels.overlaps': ['Its areas may overlap'], 'levels.one': ['Names a place'], 'levels.one.among': ['Only in the same'],
+  'levels.join': ['Who carries it', '', 'A repeater carries the region when one of these is true.'], 'levels.join.rule': ['Rule'], 'levels.join.of': ['Of'], 'levels.default': ['May be the default region', '', ''], 'levels.limit': ['Name of its distance', '', 'Where a user may change it.'], 'levels.limitNote': ['Note on that distance'], 'levels.limitMax': ['Its highest', 'km'], 'levels.earlier': ['Number in earlier links', '', ''],
+  abroad: ['Across the border', '', 'Which levels a repeater in the next country carries too.'], 'abroad.km': ['Within'], 'abroad.levels': ['Levels'], 'abroad.limit': ['Name of its distance'],
+  naming: ['Repeater names'], 'naming.template': ['Template', '', 'Levels in { }, with | for “or, if it has none”. It ends with {place}.'], 'naming.upperCase': ['In capitals'], 'naming.place': ['Where {place} comes from', '', 'The first that gives a name is used.'], 'naming.heading': ['Where the page’s heading comes from', '', 'The first that gives a name is used.'],
+  from: ['From', '', 'A level, or places: towns, villages and districts.'], maxRank: ['How large it is at least', '', '0 is a city, 4 the smallest.'], notNamed: ['Not with the name of its'], unlessSharedBy: ['Unless this many share it'],
+  channels: ['Channels', '', 'In the order they are listed.'], 'channels.name': ['Channel', '', 'Without its #: small letters, digits and -.'], 'channels.region': ['Region', '', 'Listed wherever a repeater carries it. None: sent without a region.'], 'channels.firstOf': ['The first of these the place carries', '', ''], 'channels.yourOwn': ['The one of this level the place is in', '', ''], 'channels.every': ['One for each of this level', '', ''], 'channels.prefer': ['Keeps its name when another level wants it', '', ''], 'channels.note': ['What it is for'], 'channels.roam': ['Advice for who travels', '', 'It follows “If you travel,”.'],
+  examples: ['Examples', '', 'In the search field, and where the pages show one.'], 'examples.callSign': ['Call sign'], 'examples.story': ['For the story of Why regions'], 'examples.reach': ['For the picture of who hears it'],
+  sources: ['Sources of the data', '', 'Where the borders and names come from, and what their licences ask.'], 'sources.what': ['What'], 'sources.demands': ['What the licence asks'], 'sources.credit': ['Credit shown'], licence: ['Licence'], licenceUrl: ['The licence’s address'],
+  map: ['Map'], 'map.view': ['What it shows', 'degrees', 'West, south, east, north.'], search: ['Search'], 'search.levels': ['Levels to be found'], 'search.letters': ['Letters', '', 'How a letter may also be typed.'],
+  value: ['Value'], source: ['Source', '', 'The address of the page that says so, or the name of the rule.'], why: ['Why', '', 'Shown to users beside the value.'], km: ['Distance', 'km', 'A number, or one of the distances by its name.'], name: ['Name'], label: ['Label'], url: ['Address'], region: ['Region'], 'examples.place': ['Place'], 'examples.story.place': ['Place'], 'examples.reach.place': ['Place'], coordinates: ['Coordinates'], postcode: ['Postcode'],
+};
+const VALUES = { pathHashMode: { 0: '1 byte', 1: '2 bytes', 2: '3 bytes' }, unscoped: { limit: 'repeated, up to a hop limit', pass: 'repeated', drop: 'not repeated' }, multiAcks: { 0: 'off', 1: 'on' }, sharePosition: { pin: 'yes, where the pin is', gps: 'yes, from its GPS', no: 'no' }, rule: { near: 'near its edge', radius: 'near its middle' } };
+const VARIANTS = { null: 'None', array: 'Two numbers', region: 'Always one region', firstOf: 'The first the place carries', yourOwn: 'The one the place is in', every: 'One for each region of a level', inside: 'Inside it', 'near or radius': 'Within a distance', beside: 'Beside a neighbour', nearest: 'The nearest' };
+/** Its name, unit and help: by where it is, else by its own name, else in plain letters. */
+function wordsOf(path) {
+  const keys = path.filter(k => typeof k === 'string'), own = keys.at(-1) ?? '';
+  const [name, unit = '', help] = WORDS[keys.join('.')] ?? (keys.length > 1 ? WORDS[own] : null) ?? [/^[a-z]+$/i.test(own) ? own.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, c => c.toUpperCase()) : own];
+  return { name, unit, help };
+}
+const titleOf = v => { const t = isObject(v) ? v.id ?? (isObject(v.name) ? v.region : v.name) ?? v.every ?? v.rule ?? v.from ?? text(v.label ?? v.what) : ''; return isObject(t) ? '' : String(t ?? ''); };
+/** Where something is, in words; what is in a list by its own name. */
+function pathText(path) {
+  if (!path.length) return 'The file';
+  let at = state.id ? current().doc : null;
+  return path.map((k, i) => {
+    at = at?.[k];
+    if (typeof k === 'number') return titleOf(at) || String(k + 1);
+    return isLanguage(k, path[i - 1]) ? languageName(k) : wordsOf(path.slice(0, i + 1)).name;
+  }).join(' › ');
+}
+const isLanguage = (k, before) => /^[a-z]{2}$/.test(k) && before !== undefined && before !== 'letters' && k !== 'id' && k !== 'km' && k !== 'of';
+const languageName = code => { try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code; } catch { return code; } };
+const amount = (path, value) => { const words = VALUES[path.at(-1)]?.[value]; return words ?? (value === null ? 'none' : `${shown(value)} ${wordsOf(path).unit}`.trim()); };
+
+// ---- JSON Schema: the part the country schema uses
+
+const KNOWN = new Set(['$schema', '$defs', '$ref', 'title', 'description', 'type', 'properties', 'required', 'additionalProperties', 'propertyNames', 'items', 'minItems', 'maxItems', 'enum', 'const',
+  'pattern', 'minLength', 'maxLength', 'minimum', 'maximum', 'multipleOf', 'anyOf', 'oneOf', 'not', 'if', 'then', 'else']);
+const TYPE = {
+  object: isObject, array: Array.isArray, string: v => typeof v === 'string', boolean: v => typeof v === 'boolean',
+  number: v => typeof v === 'number', integer: Number.isInteger, null: v => v === null,
+};
+
+/** The schema's patterns, in words. */
+const PATTERNS = {
+  '^[a-z]{2}$': 'takes two small letters', '^[-$0-9A-Za-z]{1,30}$': 'takes 1 to 30 letters, digits or -', '^[a-z][a-z0-9]*$': 'takes small letters and digits, a letter first', '^https://': 'must begin with https://',
+  '^\\d{4}-\\d{2}-\\d{2}$': 'must be a date, as 2026-12-31', '\\{code\\}': 'must have {code} in it', '\\{place\\}$': 'must end with {place}', '^[a-z0-9]+(-[a-z0-9]+)*$': 'takes small letters, digits and - between them',
+};
+/** What a file may say, but whoever takes it in should know: it is shown, and goes into the pull request. */
+function warnings({ doc, loaded }) {
+  const list = [], of = k => doc.settings?.[k]?.value ?? state.defaults?.settings?.[k], f = Number(of('frequency')), half = Number(of('bandwidth')) / 2000, { band, maxDutyCycle: most } = doc.radio ?? {};
+  if (Array.isArray(band) && (f - half < band[0] - 1e-9 || f + half > band[1] + 1e-9)) list.push({ path: ['settings', 'frequency', 'value'], message: 'part of the signal is outside the band' });
+  if (typeof most === 'number' && of('dutyCycle') > most) list.push({ path: ['settings', 'dutyCycle', 'value'], message: `more than the ${most} % that the band allows` });
+  for (const key of ['settings', 'distances']) for (const [k, now] of Object.entries(doc[key] ?? {})) {
+    const was = loaded[key]?.[k];
+    if (was && isObject(now) && !same(was.value, now.value) && same(was.source, now.source) && (now.source || now.why)) list.push({ path: [key, k, 'source'], message: now.why && same(was.why, now.why) ? 'the value is new; do the source and the reason still hold?' : 'the value is new; does the source still hold?' });
+  }
+  return list;
+}
+/** A schema with its reference followed. Its own words win over the reference's. */
+function resolve(schema, root) {
+  if (!schema.$ref) return schema;
+  const target = schema.$ref.replace('#/', '').split('/').reduce((s, k) => s[k], root);
+  return { ...resolve(target, root), ...schema, $ref: undefined, ref: schema.$ref };
+}
+
+/** Schema keywords this tool does not check, so that it never claims more than it knows. */
+function unknownKeywords(schema, found = new Set()) {
+  for (const [k, v] of Object.entries(schema)) {
+    if (!KNOWN.has(k)) found.add(k);
+    if (k === 'properties' || k === '$defs') Object.values(v).forEach(s => unknownKeywords(s, found));
+    else if (['anyOf', 'oneOf'].includes(k)) v.forEach(s => unknownKeywords(s, found));
+    else if (['items', 'propertyNames', 'additionalProperties', 'not', 'if', 'then', 'else'].includes(k) && isObject(v)) unknownKeywords(v, found);
+  }
+  return found;
+}
+
+function validate(raw, value, root, path = []) {
+  const s = resolve(raw, root), errors = [], fail = (message, at = path) => errors.push({ path: at, message });
+  const valid = sub => validate(sub, value, root, path).length === 0;
+  if (s.type && !TYPE[s.type](value)) return [{ path, message: { null: 'must be none', integer: 'must be a whole number', string: 'must be a text' }[s.type] ?? `must be ${/^[ao]/.test(s.type) ? 'an' : 'a'} ${s.type}` }];
+  if ('const' in s && !same(value, s.const)) fail(`must be ${JSON.stringify(s.const)}`);
+  if (s.enum && !s.enum.some(e => same(e, value))) fail(`must be one of ${s.enum.join(', ')}`);
+  if (typeof value === 'string') {
+    if (s.pattern && !new RegExp(s.pattern, 'u').test(value)) fail(PATTERNS[s.pattern] ?? `must match ${s.pattern}`);
+    const length = [...value].length;
+    if (length < (s.minLength ?? 0)) fail(s.minLength === 1 ? 'must not be empty' : `needs at least ${s.minLength} characters`);
+    if (length > (s.maxLength ?? Infinity)) fail(`takes at most ${s.maxLength} characters`);
+  }
+  if (typeof value === 'number') {
+    if (value < (s.minimum ?? -Infinity)) fail(`must be ${s.minimum} or more`);
+    if (value > (s.maximum ?? Infinity)) fail(`must be ${s.maximum} or less`);
+    if (s.multipleOf && value % s.multipleOf !== 0) fail(`must be a multiple of ${s.multipleOf}`);
+  }
+  if (Array.isArray(value)) {
+    if (value.length < (s.minItems ?? 0)) fail(`needs at least ${s.minItems}`);
+    if (value.length > (s.maxItems ?? Infinity)) fail(`takes at most ${s.maxItems}`);
+    if (s.items) value.forEach((v, i) => errors.push(...validate(s.items, v, root, [...path, i])));
+  }
+  if (isObject(value)) {
+    for (const k of s.required ?? []) if (!(k in value)) fail(`${k} is missing`, [...path, k]);
+    for (const [k, v] of Object.entries(value)) {
+      const at = [...path, k], known = s.properties?.[k];
+      if (s.propertyNames && validate(s.propertyNames, k, root).length) fail(`"${k}" is not an allowed name`, at);
+      if (known) errors.push(...validate(known, v, root, at));
+      else if (s.additionalProperties === false) fail(`"${k}" is not a known field`, at);
+      else if (isObject(s.additionalProperties)) errors.push(...validate(s.additionalProperties, v, root, at));
+    }
+  }
+  if (s.anyOf && !s.anyOf.some(valid)) errors.push(...closest(s.anyOf, value, root, path));
+  if (s.oneOf) {
+    const matches = s.oneOf.filter(valid).length;
+    if (matches === 0) errors.push(...closest(s.oneOf, value, root, path));
+    if (matches > 1) fail('fits more than one kind');
+  }
+  if (s.not && valid(s.not)) fail('has a field that does not belong here');
+  if (s.if) { const branch = valid(s.if) ? s.then : s.else; if (branch) errors.push(...validate(branch, value, root, path)); }
+  return errors;
+}
+/** The errors of the variant that comes nearest, which say more than "none fits". */
+const closest = (variants, value, root, path) => validate(variants[variantOf(variants, value, root)], value, root, path);
+function variantOf(variants, value, root) {
+  const score = v => {
+    const s = resolve(v, root), shared = isObject(value) && s.properties ? Object.keys(value).filter(k => k in s.properties).length : 0;
+    const wrong = isObject(value) && s.properties ? Object.entries(s.properties).filter(([k, p]) => k in value && ('const' in p || p.enum) && validate(p, value[k], root).length).length : 0;
+    return validate(v, value, root).length + 10 * wrong - shared / 100;
+  };
+  return variants.map((v, i) => [score(v), i]).sort((a, b) => a[0] - b[0])[0][1];
+}
+
+// ---- what a schema cannot say: names that must refer to something
+
+function crossCheck(doc) {
+  const errors = [], levels = Array.isArray(doc.levels) ? doc.levels : [], ids = levels.map(l => l?.id);
+  const fail = (path, message) => errors.push({ path, message });
+  const need = (id, path) => { if (typeof id === 'string' && !ids.includes(id)) fail(path, `no level is called "${id}"`); };
+  const each = (list, path) => Array.isArray(list) && list.forEach((id, i) => need(id, [...path, i]));
+  ids.forEach((id, i) => { if (id !== undefined && ids.indexOf(id) !== i) fail(['levels', i, 'id'], `two levels are called "${id}"`); });
+  levels.forEach((l, i) => {
+    if (l?.parent !== undefined && !ids.slice(0, i).includes(l.parent)) fail(['levels', i, 'parent'], `"${l.parent}" is not a broader level`);
+    if (l?.one?.among) need(l.one.among, ['levels', i, 'one', 'among']);
+    (Array.isArray(l?.join) ? l.join : []).forEach((j, k) => { if (j?.rule === 'beside') need(j.of, ['levels', i, 'join', k, 'of']); });
+  });
+  const always = Array.isArray(doc.always) ? doc.always : [], regions = always.map(a => a?.region);
+  const known = (region, path) => { if (region !== undefined && !regions.includes(region)) fail(path, `"${region}" is not among the regions always carried`); };
+  known(doc.parent, ['parent']); always.forEach((a, i) => known(a?.parent, ['always', i, 'parent']));
+  need(doc.place?.level, ['place', 'level']); each(doc.place?.describe, ['place', 'describe']); each(doc.place?.show, ['place', 'show']);
+  each(doc.abroad?.levels, ['abroad', 'levels']); each(doc.search?.levels, ['search', 'levels']);
+  for (const key of ['place', 'heading']) (Array.isArray(doc.naming?.[key]) ? doc.naming[key] : []).forEach((e, i) => {
+    if (e?.from !== 'places') need(e?.from, ['naming', key, i, 'from']);
+    if (e?.notNamed) need(e.notNamed, ['naming', key, i, 'notNamed']);
+  });
+  for (const [, inner] of String(doc.naming?.template ?? '').matchAll(/\{([^}]*)\}/g)) if (inner !== 'place') inner.split('|').forEach(id => need(id, ['naming', 'template']));
+  const names = (Array.isArray(doc.channels) ? doc.channels : []).map(e => e?.name);
+  names.forEach((n, i) => { if (n && names.indexOf(n) !== i) fail(['channels', i, 'name'], `#${n} is listed twice`); });
+  (Array.isArray(doc.channels) ? doc.channels : []).forEach((e, i) => { for (const key of ['every', 'yourOwn']) if (e?.[key] !== undefined) {
+    need(e[key], ['channels', i, key]);
+    if (levels.some(l => l?.id === e[key] && !l.tag)) fail(['channels', i, key], `${e[key]} has no regions, it only helps find others`);
+  } });
+  // what is the same in every name, two letters for each code and three for a place
+  const template = String(doc.naming?.template ?? ''), least = new TextEncoder().encode(template.replace(/\{[^}]*\}/g, '')).length + 2 * (template.match(/\{(?!place\})[^}]*\}/g) ?? []).length + 3;
+  if (least > NAME_ROOM) fail(['naming', 'template'], `leaves no room for a place in the ${NAME_ROOM} bytes of a name`);
+  const band = doc.radio?.band;
+  if (Array.isArray(band) && band[0] >= band[1]) fail(['radio', 'band', 1], 'must be more than where the band begins');
+  return errors;
+}
+
+// ---- writing a file the way it was laid out
+
+const inline = v => Array.isArray(v) ? `[${v.map(inline).join(', ')}]` : isObject(v) ? `{${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${inline(x)}`).join(', ')}}` : JSON.stringify(v);
+const isList = v => Array.isArray(v) && v.length > 0 && v.every(isObject);
+/** The top-level fields a file spreads over several lines. */
+const spreadFields = text => new Set([...text.matchAll(/^ {2}"([^"]+)": [[{]$/gm)].map(m => m[1]));
+function serialise(doc, spread) {
+  const lines = (entries, pad) => entries.map(([k, v], i) => {
+    const end = i < entries.length - 1 ? ',' : '', head = `${pad}${JSON.stringify(k)}: `;
+    if (isList(v)) return `${head}[\n${v.map(x => `${pad}  ${inline(x)}`).join(',\n')}\n${pad}]${end}`;
+    if (pad === '  ' && isObject(v) && spread.has(k) && Object.keys(v).length) return `${head}{\n${lines(Object.entries(v), '    ')}\n${pad}}${end}`;
+    return `${head}${inline(v)}${end}`;
+  }).join('\n');
+  return `{\n${lines(Object.entries(doc), '  ')}\n}\n`;
+}
+
+// ---- state
+
+const state = { schema: null, defaults: null, countries: new Map(), id: null, tab: 'view', part: 'regions', open: new Set(), note: null, isKept: true };
+const current = () => state.countries.get(state.id);
+const problems = () => [...validate(state.schema, current().doc, state.schema), ...crossCheck(current().doc)];
+
+/** Every edit goes through here. `redraw` when fields come or go, then to the field in `focus`. */
+function edit(change, { redraw = true, key = null, focus = null } = {}) {
+  const c = current(), before = JSON.stringify(c.doc);
+  change(c.doc);
+  c.doc = inOrder(c.doc, c.loaded);
+  if (JSON.stringify(c.doc) === before) return;
+  // typing in one field is one step back
+  if (key === null || c.lastKey !== key) c.history.push(before);
+  c.lastKey = key; c.future = [];
+  keep();
+  if (redraw) draw(); else drawStatus();
+  if (focus) (document.getElementById(fieldId(focus)) ?? document.querySelector(`[data-path="${CSS.escape(focus.join('/'))}"] :is(input, select, textarea)`))?.focus();
+}
+/** What is put back stands where it stood, so that a pull request shows only what changed. */
+function inOrder(v, was) {
+  if (Array.isArray(v) && Array.isArray(was) && v.length === was.length) return v.map((x, i) => inOrder(x, was[i]));
+  if (!isObject(v) || !isObject(was)) return v;
+  const old = Object.keys(was).filter(k => k in v), all = Object.keys(v);
+  // the old ones in their old order, in the places the old ones have; the new stay
+  const places = all.map(k => k in was);
+  let n = 0;
+  return Object.fromEntries(all.map((k, i) => places[i] ? old[n++] : k).map(k => [k, inOrder(v[k], was[k])]));
+}
+
+// ---- drafts: what is changed is kept in this browser until it is put back
+
+const DRAFTS = 'meshno-country-drafts';
+function keep() {
+  const drafts = Object.fromEntries([...state.countries].filter(([, c]) => !same(c.loaded, c.doc)).map(([id, c]) => [id, { base: c.loaded, doc: c.doc, reason: c.reason }]));
+  try { if (Object.keys(drafts).length) localStorage.setItem(DRAFTS, JSON.stringify(drafts)); else localStorage.removeItem(DRAFTS); state.isKept = true; } catch { state.isKept = false; }
+}
+/** Back in, onto the file as it is now: what has changed there since stays as it is there. */
+function restore() {
+  let drafts = {};
+  try { drafts = JSON.parse(localStorage.getItem(DRAFTS) ?? '{}'); } catch { return; }
+  const lost = [];
+  for (const [id, { base, doc, reason = '' }] of Object.entries(drafts)) {
+    if (!state.countries.has(id)) { if (same(base, {})) state.countries.set(id, fresh(doc, id)); continue; }
+    const c = state.countries.get(id);
+    c.reason = reason;
+    if (same(base, c.loaded)) { c.doc = doc; continue; }
+    const at = path => path.reduce((v, k) => v?.[k], c.doc);
+    for (const { path, from, to } of changes(base, doc)) {
+      if (same(at(path), to)) continue;
+      const parent = at(path.slice(0, -1));
+      if (!same(at(path), from) || parent === undefined) { lost.push(`${text(c.doc.names)}: ${path.join(' › ')}`); continue; }
+      if (to === undefined) delete parent[path.at(-1)]; else parent[path.at(-1)] = clone(to);
+    }
+    c.doc = inOrder(c.doc, c.loaded);
+  }
+  const names = [...state.countries.values()].filter(c => !same(c.loaded, c.doc)).map(c => text(c.doc.names) || c.doc.id);
+  if (names.length || lost.length) state.note = { names, lost };
+  keep();
+}
+const fresh = (doc, id) => ({ doc, loaded: {}, spread: new Set(['about', 'radio', 'settings', 'place', 'naming', 'examples']), name: `${id}.json`, history: [], future: [], reason: '', lastKey: null });
+const parentOf = (doc, path) => path.slice(0, -1).reduce((v, k) => v[k], doc);
+const setAt = (path, value, options) => edit(doc => { parentOf(doc, path)[path.at(-1)] = value; }, options);
+const removeAt = path => edit(doc => { const p = parentOf(doc, path); if (Array.isArray(p)) p.splice(path.at(-1), 1); else delete p[path.at(-1)]; });
+
+// ---- loading
+
+async function load(files) {
+  const refused = [];
+  for (const f of files) {
+    if (!f.name.endsWith('.json')) continue;
+    try { take(await f.text(), f.name); } catch (e) { refused.push(`${f.name}: ${e.message}`); }
+  }
+  if (!state.id && state.countries.size) state.id = [...state.countries.keys()][0];
+  draw(refused);
+}
+/** What a file is, is told by what is in it, not by its name. */
+function take(text, name) {
+  const v = JSON.parse(text);
+  if (isObject(v) && v.$defs && v.properties) state.schema = v;
+  else if (isObject(v) && isObject(v.settings) && isObject(v.distances) && !v.id) state.defaults = v;
+  else if (isObject(v) && typeof v.id === 'string' && 'levels' in v) state.countries.set(v.id, { doc: v, loaded: clone(v), spread: spreadFields(text), name, history: [], future: [], reason: '', lastKey: null });
+}
+const GITHUB = 'https://github.com/meshno/meshno';
+/** Served over http, the files beside the editor load by themselves, in the repository and on the site
+ *  alike. From disk they are opened by hand. */
+async function loadServed() {
+  if (!location.protocol.startsWith('http')) return [];
+  try { await loadBeside(); } catch { return ['the country files. Reload the page to try again.']; }
+  restore();
+  return [];
+}
+async function loadBeside() {
+  const index = JSON.parse(await get('index.json'));
+  const names = ['country.schema.json', 'defaults.json', ...index.map(c => `${c.id}.json`)];
+  const texts = await Promise.all(names.map(get));
+  names.forEach((name, i) => take(texts[i], name));
+  const search = new URLSearchParams(location.search), asked = search.get('country');
+  if (search.get('tab') in PARTS) state.part = search.get('tab');
+  state.id = state.countries.has(asked) ? asked : index[0].id;
+  if (state.id === asked) state.tab = 'edit';
+}
+async function get(path) {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error(path);
+  return r.text();
+}
+
+/** The least a schema asks for, to start a country from. */
+function blank(raw, root) {
+  const s = resolve(raw, root);
+  if ('const' in s) return s.const;
+  if (s.enum) return s.enum[0];
+  if (s.oneOf) return blank(s.oneOf[0], root);
+  if (s.anyOf) return blank(s.anyOf[0], root);
+  if (s.type === 'object') return Object.fromEntries([...(s.required ?? [])].map(k => [k, blank(s.properties?.[k] ?? s.additionalProperties, root)]));
+  if (s.type === 'array') return Array.from({ length: s.minItems ?? 0 }, () => blank(s.items, root));
+  return s.type === 'null' ? null : { number: s.minimum ?? 0, integer: s.minimum ?? 0, boolean: false }[s.type] ?? '';
+}
+
+// ---- the view: what the file says, in words
+
+const text = t => isObject(t) ? t.en ?? Object.values(t)[0] ?? '' : t ?? '';
+function km(v) {
+  if (typeof v === 'number') return `${v} km`;
+  const n = current().doc.distances?.[v]?.value ?? state.defaults?.distances?.[v];
+  return n === undefined ? String(v) : `${n} km (${v})`;
+}
+function joinText(j) {
+  return { inside: 'inside it', near: `within ${km(j.km)} of its edge`, radius: `within ${km(j.km)} of its point`, nearest: j.of ? `the closest of all ${j.of}` : 'the closest',
+    beside: `its ${j.of} within ${km(j.km)} of the one you are in` }[j.rule] ?? String(j.rule);
+}
+function channelText(e) {
+  if ('every' in e) return ['one for each', `#…`, `every ${e.every} carried`, `named after it${e.prefer ? ', and keeps its name in a tie' : ''}`];
+  if ('firstOf' in e) return ['first of', `#${e.name}`, e.firstOf.join(', '), 'the first of these the place carries'];
+  if ('yourOwn' in e) return ['where you are', `#${e.name}`, e.yourOwn, `the ${e.yourOwn} the place is in`];
+  return e.region === null ? ['no region', `#${e.name}`, '—', 'sent without a region'] : ['fixed', `#${e.name}`, e.region, `always ${e.region}, listed where it is carried`];
+}
+const table = (head, rows) => h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, head.map(t => h('th', { scope: 'col' }, t)))), h('tbody', {}, rows)));
+const isTable = v => Array.isArray(v) && v.every(Array.isArray);
+const tr = (cells, cls) => h('tr', { class: cls }, cells.map(c => h('td', {}, c)));
+const card = (title, ...body) => h('section', { class: 'card' }, h('h2', {}, title), ...body);
+const shown = v => v === null || v === undefined ? '—' : isTable(v) ? v.map(row => row.join(' / ')).join(',  ') : Array.isArray(v) ? v.join('–') : typeof v === 'object' ? inline(v) : String(v);
+
+function drawView(doc) {
+  const s = doc.settings ?? {}, dflt = state.defaults?.settings ?? {}, required = new Set(resolve(state.schema.properties.settings, state.schema).required ?? []);
+  const settings = [...new Set([...Object.keys(s), ...Object.keys(dflt)])].map(k => tr([h('code', {}, k),
+    k in s ? shown(s[k]?.value) : dflt[k] === null && required.has(k) ? h('span', { class: 'chip warn' }, 'missing') : shown(dflt[k]), k in s && k in dflt && dflt[k] !== null ? shown(dflt[k]) : '',
+    k in s ? [shown(s[k]?.source), s[k]?.why ? h('div', { class: 'hint' }, text(s[k].why)) : null] : h('span', { class: 'muted' }, 'default')], k in s ? 'own' : undefined));
+  const distances = Object.entries(state.defaults?.distances ?? {}).map(([k, v]) => tr([h('code', {}, k), `${doc.distances?.[k]?.value ?? v} km`, doc.distances?.[k] ? `${v} km` : ''], doc.distances?.[k] ? 'own' : undefined));
+  const list = v => Array.isArray(v) ? v : [];
+  return [
+    h('section', { class: 'card' }, h('h2', {}, `${text(doc.names)} `, h('code', {}, doc.tag ?? '')), h('p', {}, text(doc.about?.summary)), h('p', { class: 'muted' }, text(doc.about?.convention)),
+      h('p', { class: 'hint' }, `Languages: ${list(doc.languages).join(', ')} · Reviewed ${doc.about?.reviewed ?? '—'}`)),
+    figure('regions'), figure('names'), figure('channels'), figure('settings'),
+    card('Levels, broad to narrow', table(['Level', 'Region name', 'A place carries it when', 'Hangs under', ''], list(doc.levels).map(l => tr([[h('code', {}, l.id ?? '—'), ' ', h('span', { class: 'muted' }, text(l.label))],
+      l.tag ? h('code', {}, l.tag) : h('span', { class: 'muted' }, 'none: only helps find others'), list(l.join).map(joinText).join(', or ') || (l.one ? 'names a place' : '—'), l.tag ? l.parent ? `${l.parent}, else ${doc.tag}` : doc.tag : '—',
+      [l.default ? h('span', { class: 'chip' }, 'can be default') : null, l.limit ? h('span', { class: 'chip' }, 'adjustable') : null, list(doc.abroad?.levels).includes(l.id) ? h('span', { class: 'chip' }, 'carried abroad') : null]])))),
+    card('Channels', table(['Kind', 'Channel', 'Scope', 'Means'], list(doc.channels).map(e => { const [kind, name, scope, means] = channelText(e); return tr([h('span', { class: 'chip' }, kind), name, h('code', {}, scope), means]); }))),
+    card('Settings', h('p', { class: 'hint' }, 'Bold: this country’s own. The rest come from the defaults.'), state.defaults ? null : h('p', { class: 'hint' }, 'Open defaults.json to see them.'), table(['Setting', 'Here', 'Default', 'From'], settings)),
+    h('div', { class: 'grid' }, distances.length ? card('Distances', table(['Name', 'Here', 'Default'], distances)) : null,
+      card('Community', table(['Kind', 'Link', 'For'], list(doc.community).map(c => tr([c.kind, /^https:\/\//.test(c.url) ? h('a', { href: c.url, target: '_blank', rel: 'noopener noreferrer' }, text(c.label)) : text(c.label), text(c.for)])))),
+      card('Sources', table(['What', 'From', 'Licence'], list(doc.sources).map(x => tr([text(x.what), x.name, x.licence ?? h('span', { class: 'chip warn' }, 'not known')]))))),
+  ];
+}
+
+// ---- figures: what a part of the file means, drawn from the file as it is now
+
+const SVG = 'http://www.w3.org/2000/svg';
+function sv(tag, props = {}, ...children) {
+  const el = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(props)) if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else if (v !== undefined && v !== null) el.setAttribute(k, v);
+  el.append(...children.flat().filter(c => c !== null && c !== undefined && c !== false));
+  return el;
+}
+const COLOURS = 8, UNIT = 1000;
+const kmNow = v => { const km = typeof v === 'number' ? v : current().doc.distances?.[v]?.value ?? state.defaults?.distances?.[v]; return typeof km === 'number' && km > 0 ? km : 0; };
+/** Web Mercator, a degree of longitude UNIT wide. */
+const project = (lon, lat) => [lon * UNIT, -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI * UNIT];
+const perKm = y => { const lat = 2 * Math.atan(Math.exp(-y / UNIT * Math.PI / 180)) - Math.PI / 2; return UNIT / (111.32 * Math.cos(lat)); };
+
+/** The shapes of a country's files, and what was made of them for each level. */
+const shapes = { files: new Map(), drawn: new Map(), level: null, region: null };
+const fileOf = path => { if (!shapes.files.has(path)) shapes.files.set(path, get(path).then(JSON.parse)); return shapes.files.get(path); };
+/** A level's regions: those with areas of their own, those made of the areas within them, and points. */
+async function regionsOf(country, level) {
+  const zonesFile = await fileOf(`${country}/zones.json`), base = await fileOf(`${country}/areas.json`);
+  const own = zonesFile[level] ? null : `${level}.json`;
+  const zones = own ? (await fileOf(`${country}/zones.${own}`))[level] : zonesFile[level];
+  let file = base, arcsOf = code => base.areas[level]?.[code] ?? [];
+  if (zones.some(z => z.point)) arcsOf = () => [];
+  else if (own) { file = await fileOf(`${country}/areas.${own}`); arcsOf = code => file.areas[level]?.[code] ?? []; }
+  else if (!base.areas[level]) {
+    const within = new Map();
+    for (const [fine, codes] of Object.entries(base.areas)) for (const z of zonesFile[fine] ?? []) for (const code of z.in?.[level] ?? []) within.set(code, [...(within.get(code) ?? []), ...(codes[z.code] ?? [])]);
+    arcsOf = code => within.get(code) ?? [];
+  }
+  const lines = file.arcs.map(arc => { let x = 0, y = 0; const line = []; for (let i = 0; i < arc.length; i += 2) { x += arc[i]; y += arc[i + 1]; const [px, py] = project(x / 1e5, y / 1e5); line.push([Math.round(px * 10) / 10, Math.round(py * 10) / 10]); } return line; });
+  const at = i => i < 0 ? lines[~i].toReversed() : lines[i], users = new Map(), regions = [];
+  for (const { code, name, point } of zones) {
+    const polygons = arcsOf(code), times = new Map(), i = regions.length;
+    for (const ring of polygons.flat()) for (const a of ring) { const n = a < 0 ? ~a : a; times.set(n, (times.get(n) ?? 0) + 1); }
+    const rim = [...times].filter(([, n]) => n % 2).map(([n]) => n);
+    for (const n of rim) users.set(n, [...(users.get(n) ?? []), i]);
+    const rings = polygons.map(p => p.map(ring => ring.flatMap(a => at(a).slice(0, -1))));
+    const outer = rings.map(p => p[0]).filter(Boolean), pts = outer.flat();
+    if (!pts.length && !point) continue;
+    const centre = point ? project(...point) : middleOf(outer, !own && !base.areas[level]);
+    regions.push({ code, name, point: Boolean(point), rings, centre, box: point ? [...centre, ...centre] : boxOf(pts), fill: rings.flat().map(r => `M${r.join('L')}Z`).join(''), rim: rim.map(n => `M${lines[n].join('L')}`).join(''), colour: 0 });
+  }
+  // no two that share a border in one colour
+  const beside = regions.map(() => new Set());
+  for (const list of users.values()) for (const a of list) for (const b of list) if (a !== b) beside[a]?.add(b);
+  regions.forEach((r, i) => { const taken = new Set([...beside[i]].filter(n => n < i).map(n => regions[n].colour)); r.colour = Array.from({ length: COLOURS }, (_, n) => (n + i) % COLOURS).find(n => !taken.has(n)) ?? i % COLOURS; });
+  return { regions, land: base.territory.flatMap(p => p.map(ring => `M${ring.flatMap(a => base === file ? at(a).slice(0, -1) : lineOf(base.arcs, a).slice(0, -1)).join('L')}Z`)).join(''), box: boxOf(regions.flatMap(({ box: [w, n, e, s] }) => [[w, n], [e, s]])) };
+}
+function lineOf(arcs, a) { let x = 0, y = 0; const arc = arcs[a < 0 ? ~a : a], line = []; for (let i = 0; i < arc.length; i += 2) { x += arc[i]; y += arc[i + 1]; line.push(project(x / 1e5, y / 1e5).map(v => Math.round(v * 10) / 10)); } return a < 0 ? line.reverse() : line; }
+function boxOf(pts) { const b = [Infinity, Infinity, -Infinity, -Infinity]; for (const [x, y] of pts) { if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; } return b; }
+/** The middle of the largest of its parts; of one made of others, of them all. */
+function middleOf(rings, isMade) {
+  if (isMade) { const all = rings.map(r => [middleOf([r]), sizeOf(r)]), sum = all.reduce((n, [, a]) => n + a, 0); return [0, 1].map(i => all.reduce((n, [m, a]) => n + m[i] * a, 0) / sum); }
+  let best = [0, [0, 0]];
+  for (const r of rings) {
+    let a = 0, x = 0, y = 0;
+    r.forEach(([x1, y1], i) => { const [x2, y2] = r[(i + 1) % r.length], c = x1 * y2 - x2 * y1; a += c; x += (x1 + x2) * c; y += (y1 + y2) * c; });
+    if (Math.abs(a) > best[0]) best = [Math.abs(a), [x / (3 * a), y / (3 * a)]];
+  }
+  return best[1];
+}
+const sizeOf = r => Math.abs(r.reduce((a, [x1, y1], i) => { const [x2, y2] = r[(i + 1) % r.length]; return a + x1 * y2 - x2 * y1; }, 0));
+const isIn = ([x, y], ring) => ring.reduce((inside, [x1, y1], i) => { const [x2, y2] = ring[(i + 1) % ring.length]; return (y1 > y) !== (y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1 ? !inside : inside; }, false);
+const holdsPoint = (region, p) => region.rings.some(([outer, ...holes]) => outer && isIn(p, outer) && !holes.some(hole => isIn(p, hole)));
+function examplePoint(doc) { const [lat, lon] = String(doc.examples?.coordinates ?? '').split(',').map(Number); return Number.isFinite(lat) && Number.isFinite(lon) ? project(lon, lat) : null; }
+
+/** How far outside its regions a level is carried: at home, and by a point's radius. */
+function reachOf(level) {
+  const rule = name => (level.join ?? []).find(j => j?.rule === name);
+  return { near: kmNow(rule('near')?.km ?? 0), radius: kmNow(rule('radius')?.km ?? 0), beside: rule('beside') };
+}
+function loadShapes(country, level) {
+  const key = `${country}/${level}`;
+  if (shapes.drawn.has(key)) return;
+  shapes.drawn.set(key, null);
+  regionsOf(country, level).then(made => shapes.drawn.set(key, made), () => shapes.drawn.set(key, 'none')).then(drawFigures);
+}
+/** The regions of a level on the map, and one of them close, with how far outside it is still carried. */
+function mapFigure(doc) {
+  const levels = (doc.levels ?? []).filter(l => l?.tag && !(l.join ?? []).some(j => j?.of === 'airports'));
+  const level = levels.find(l => l.id === shapes.level) ?? levels[0];
+  if (!level) return null;
+  const key = `${doc.id}/${level.id}`, drawn = shapes.drawn.get(key), choose = h('div', { class: 'levels', role: 'group', 'aria-label': 'Level on the map' }, levels.map(l => h('button', { type: 'button', 'aria-pressed': String(l === level), onclick: () => { shapes.level = l.id; shapes.region = null; drawFigures(); document.querySelector('.levels [aria-pressed=true]')?.focus(); } }, text(l.label) && levels.filter(o => text(o.label) === text(l.label)).length === 1 ? text(l.label) : l.id)));
+  if (drawn === undefined) loadShapes(doc.id, level.id);
+  if (!drawn || drawn === 'none') return h('figure', { class: 'map' }, choose, h('p', { class: 'blank' }, drawn === 'none' ? 'The site makes these shapes from others, so they are not drawn here.' : 'Drawing the map…'));
+  const { regions, land, box } = drawn, here = examplePoint(doc), reach = reachOf(level);
+  const one = regions.find(r => r.code === shapes.region) ?? regions.find(r => here && holdsPoint(r, here)) ?? (here ? regions.toSorted((a, b) => Math.hypot(a.centre[0] - here[0], a.centre[1] - here[1]) - Math.hypot(b.centre[0] - here[0], b.centre[1] - here[1]))[0] : regions[0]);
+  const nameOn = r => String(level.tag).replace('{code}', r.code), scale = perKm(one.centre[1]), km = one.point ? reach.radius : reach.near;
+  const view = ([w, n, e, s], pad, least = 0) => { const cx = (w + e) / 2, cy = (n + s) / 2, dw = Math.max(e - w + 2 * pad, least), dh = Math.max(s - n + 2 * pad, least); return [cx - dw / 2, cy - dh / 2, dw, dh]; };
+  const pick = r => () => { shapes.region = r.code; drawFigures(); };
+  // the whole country, to choose in; by keyboard from a list
+  choose.append(h('select', { 'aria-label': 'Region on the map', onchange: e => { shapes.region = e.target.value; drawFigures(); document.querySelector('.levels select')?.focus(); } }, regions.toSorted((a, b) => a.name.localeCompare(b.name)).map(r => h('option', { value: r.code, selected: r === one }, r.name))));
+  const whole = view(box, (box[2] - box[0]) * 0.03), dot = Math.max(whole[2] / 220, whole[3] / 420);
+  const all = sv('svg', { viewBox: whole.join(' '), role: 'img', 'aria-label': `The ${regions.length} regions of ${level.id}` }, sv('path', { class: 'land', d: land }),
+    regions.map(r => r.point ? sv('circle', { class: `tile${r === one ? ' own' : ''}`, cx: r.centre[0], cy: r.centre[1], r: dot * 4, fill: `var(--t${r.colour})`, onclick: pick(r) }, sv('title', {}, `${r.name}, ${nameOn(r)}`)) : sv('path', { class: 'tile', d: r.fill, 'fill-rule': 'evenodd', fill: `var(--t${r.colour})`, onclick: pick(r) }, sv('title', {}, `${r.name}, ${nameOn(r)}`))),
+    sv('path', { class: 'rims', d: regions.map(r => r.rim).join('') }));
+  // one of them, to scale
+  const close = view(one.box, km * scale * 1.35 + (one.box[2] - one.box[0]) * 0.18, 14 * scale), size = Math.max(close[2], close[3]) / 420;
+  const seen = regions.filter(({ box: [w, n, e, s] }) => e > close[0] - close[2] && w < close[0] + 2 * close[2] && s > close[1] - close[3] && n < close[1] + 2 * close[3]);
+  const label = (r, own) => sv('text', { class: own ? 'own' : '', x: r.centre[0], y: r.centre[1], 'font-size': size * (own ? 22 : 14), 'stroke-width': size * 4 }, own ? [sv('tspan', { x: r.centre[0], dy: '-0.1em' }, r.name), sv('tspan', { class: 'code', x: r.centre[0], dy: '1.25em', 'font-size': size * 16 }, nameOn(r))] : nameOn(r));
+  const edge = size * 16, inView = ([x, y]) => x > close[0] + edge && x < close[0] + close[2] - edge && y > close[1] + edge && y < close[1] + close[3] - edge;
+  const roomy = seen.filter(r => r !== one && inView(r.centre) && Math.hypot(r.centre[0] - one.centre[0], r.centre[1] - one.centre[1]) > size * 70 && (r.point || r.box[2] - r.box[0] > size * 46)).reduce((kept, r) => kept.some(o => Math.abs(o.centre[1] - r.centre[1]) < size * 18 && Math.abs(o.centre[0] - r.centre[0]) < size * 70) ? kept : [...kept, r], []);
+  const seenAt = sv('rect', { class: 'rim', x: close[0], y: close[1], width: close[2], height: close[3] });
+  all.append(seenAt);
+  const near = sv('svg', { viewBox: close.join(' '), role: 'img', 'aria-label': `${one.name}, ${nameOn(one)}` }, sv('path', { class: 'land', d: land }),
+    seen.filter(r => !r.point).map(r => sv('path', { class: r === one ? 'tile' : 'tile far', d: r.fill, 'fill-rule': 'evenodd', fill: `var(--t${r.colour})`, onclick: pick(r) })), sv('path', { class: 'rims', d: seen.map(r => r.rim).join('') }),
+    one.point ? sv('circle', { class: 'reach', cx: one.centre[0], cy: one.centre[1], r: km * scale }) : km ? sv('path', { class: 'halo', d: one.rim, 'stroke-width': 2 * km * scale }) : null,
+    one.point ? sv('circle', { class: 'spot', cx: one.centre[0], cy: one.centre[1], r: size * 5 }) : [sv('path', { class: 'tile', d: one.fill, 'fill-rule': 'evenodd', fill: `var(--t${one.colour})` }), sv('path', { class: 'rim', d: one.rim })],
+    roomy.map(r => label(r, false)), label(one.point ? { ...one, centre: [one.centre[0], one.centre[1] - size * 34] } : one, true));
+  const steps = [1, 2, 5, 10, 20, 50, 100, 200], bar = steps.findLast(n => n * scale <= close[2] * 0.3) ?? 1;
+  const joins = (level.join ?? []).filter(j => j?.rule !== 'inside');
+  return h('figure', { class: 'map' }, choose, h('div', { class: 'maps' }, h('div', { class: 'whole' }, all), h('div', { class: 'close' }, near, h('div', { class: 'scale', style: `width: ${bar * scale / close[2] * 100}%` }, `${bar} km`))),
+    h('figcaption', {}, h('b', {}, one.name), ' is ', h('code', {}, nameOn(one)), one.point ? '. ' : '. Every repeater inside it carries it. ', joins.length ? `${one.point ? 'A repeater carries it' : 'So does one'} ${joins.map(joinText).join(', or ')}${km ? ', drawn around it' : ''}.` : ''));
+}
+/** The distances on one line, to scale. */
+function distanceFigure(doc) {
+  const all = Object.keys(state.defaults?.distances ?? {}).map(k => ({ k, km: Number(kmNow(k)), own: k in (doc.distances ?? {}) })).sort((a, b) => a.km - b.km), most = Math.max(...all.map(d => d.km), 1), levels = k => (doc.levels ?? []).filter(l => (l.join ?? []).some(j => j?.km === k)).map(l => l.id);
+  return h('div', { class: 'lengths' }, all.map(({ k, km, own }) => h('button', { type: 'button', class: own ? 'own' : '', onclick: () => show(['distances', k]) }, h('span', {}, WORDS[`distances.${k}`]?.[0] ?? k), h('span', { class: 'bar' }, h('i', { style: `width: ${km / most * 100}%` })), h('span', {}, `${km} km`), h('span', { class: 'hint' }, [...levels(k), doc.abroad?.km === k ? 'across the border' : null].filter(Boolean).join(', ')))));
+}
+
+/** A repeater's name in its pieces, with what each is. */
+const NAME_ROOM = 23;
+function nameFigure(doc) {
+  const upper = s => doc.naming?.upperCase ? s.toUpperCase() : s, here = examplePoint(doc), place = doc.examples?.place ?? 'Place';
+  const pieces = String(doc.naming?.template ?? '').split(/(\{[^}]*\})/).filter(Boolean).map(part => {
+    if (!part.startsWith('{')) return { value: part, says: '' };
+    const inner = part.slice(1, -1);
+    if (inner === 'place') return { value: upper(place), says: 'where it stands', path: ['naming', 'place'] };
+    const ids = inner.split('|');
+    if (doc.levels?.find(l => l.id === ids[0])?.tag) loadShapes(doc.id, ids[0]);
+    const labels = ids.map(id => text(doc.levels?.find(l => l.id === id)?.label) || id), made = shapes.drawn.get(`${doc.id}/${ids[0]}`);
+    const code = made?.regions && here ? made.regions.find(r => holdsPoint(r, here))?.code : undefined;
+    return { value: code ?? labels[0], isSlot: !code, says: `code of its ${labels.join(', or else ')}` };
+  });
+  const bytes = new TextEncoder().encode(pieces.map(p => p.value).join('')).length, isExact = pieces.every(p => !p.isSlot);
+  return h('figure', { class: 'naming' }, h('div', { class: 'pieces' }, pieces.map(p => h('div', { class: p.isSlot ? 'slot' : p.path ? 'free' : '' }, h('b', {}, p.value), h('span', {}, p.says)))),
+    isExact ? h('div', { class: 'room', role: 'img', 'aria-label': `${bytes} of ${NAME_ROOM} bytes` }, Array.from({ length: NAME_ROOM }, (_, i) => h('i', { class: i < bytes ? 'used' : '' }))) : null,
+    h('figcaption', {}, isExact ? `${bytes} of the ${NAME_ROOM} bytes a repeater has for its name.` : `A repeater has ${NAME_ROOM} bytes for its name.`));
+}
+
+/** The regions one inside the other, each with the channels that reach as far as it does. */
+function channelFigure(doc) {
+  // levels of one label are told apart by their ids
+  const nameOf = l => (doc.levels ?? []).filter(o => o?.tag && text(o.label) === text(l.label)).length > 1 ? l.id : text(l.label) || l.id;
+  const channels = (doc.channels ?? []).map((c, i) => ({ c, i })), nodes = [...(doc.always ?? []).map(a => [a.region, a.parent ?? '*', a.region]), [doc.tag, doc.parent ?? '*', doc.tag], ...(doc.levels ?? []).filter(l => l?.tag).map(l => [l.id, l.parent ?? doc.tag, nameOf(l), l.tag])];
+  const levels = new Set((doc.levels ?? []).map(l => l.id)), fixed = new Set(nodes.map(n => n[0]).filter(id => !levels.has(id))), named = c => fixed.has(c.region);
+  const tag = ({ c, i }) => h('button', { type: 'button', class: 'tag', onclick: () => show(['channels', i]) }, c.every ? 'one each' : `#${c.name}`);
+  const some = list => [...list.slice(0, 12).map(tag), list.length > 12 ? h('span', { class: 'hint' }, `and ${list.length - 12} more`) : null];
+  const of = (id, isLevel) => channels.filter(({ c }) => isLevel ? c.every === id || c.yourOwn === id : c.region === id && fixed.has(id));
+  const build = (parent, seen) => nodes.filter(n => n[1] === parent && !seen.has(n[0])).map(([id, , name, tagged]) => {
+    const list = of(id, levels.has(id)), rest = id === doc.tag ? channels.filter(({ c }) => c.firstOf || (typeof c.region === 'string' && !named(c))) : [], inner = build(id, new Set([...seen, id]));
+    if (!list.length && !rest.length && !inner.length && !levels.has(id)) return h('p', { class: 'aside' }, h('b', {}, name), ' is carried too, and has no channel.');
+    return h('div', { class: `nest${levels.has(id) ? ' many' : ''}` }, h('p', {}, h('b', {}, name), tagged ? h('code', {}, tagged) : null), list.length ? h('div', { class: 'tags' }, some(list)) : null, rest.length ? h('div', { class: 'tags' }, h('span', { class: 'hint' }, 'For a part of it:'), some(rest)) : null, inner.length ? h('div', { class: `inner${inner.some(el => el.matches('.many')) ? ' wide' : ''}` }, inner) : null);
+  });
+  const free = channels.filter(({ c }) => c.region === null);
+  return h('figure', { class: 'nests' }, build('*', new Set()), free.length ? h('div', { class: 'nest open' }, h('p', {}, h('b', {}, 'Without a region')), h('div', { class: 'tags' }, some(free))) : null, h('figcaption', {}, 'A channel reaches the region it is in here. Press one to change it.'));
+}
+
+/** The signal in its band, the hour it may send, and how many hops each kind of flood gets. */
+function radioFigure(doc) {
+  const of = k => doc.settings?.[k]?.value ?? state.defaults?.settings?.[k], f = Number(of('frequency')), bw = Number(of('bandwidth')) / 1000, band = Array.isArray(doc.radio?.band) ? doc.radio.band.map(Number) : null;
+  const from = Math.min(f - bw, band?.[0] ?? f), to = Math.max(f + bw, band?.[1] ?? f), pad = (to - from) * 0.08, x = v => `${(v - from + pad) / (to - from + 2 * pad) * 100}%`, w = v => `${v / (to - from + 2 * pad) * 100}%`;
+  const fits = !band || (f - bw / 2 >= band[0] - 1e-9 && f + bw / 2 <= band[1] + 1e-9), duty = Number(of('dutyCycle')), most = doc.radio?.maxDutyCycle, isMuch = most && duty > most, minutes = Math.round(duty * 6) / 10;
+  const hops = [['floodMax', 'All floods'], ['unscopedHops', 'Without a region'], ['floodMaxAdvert', 'Adverts']].filter(([k]) => k !== 'unscopedHops' || of('unscoped') === 'limit');
+  const press = (k, ...children) => h('button', { type: 'button', class: 'panel', onclick: () => show(['settings', k]) }, ...children);
+  return h('figure', { class: 'radio' },
+    f && bw ? press('frequency', h('b', {}, `${f} MHz`), h('span', { class: `band${fits ? '' : ' out'}` }, band ? h('span', { class: 'allowed', style: `left: ${x(band[0])}; width: ${w(band[1] - band[0])}` }) : null, h('span', { class: 'signal', style: `left: ${x(f - bw / 2)}; width: ${w(bw)}` })), band ? h('span', { class: 'ends' }, band.map(v => h('span', { style: `left: ${x(v)}` }, String(v)))) : null,
+      h('span', { class: fits ? 'hint' : 'hint wrong' }, `${of('bandwidth')} kHz wide, SF${of('spreadingFactor')}. ${!band ? 'The file names no band.' : fits ? `Inside ${doc.radio.name ? 'the band it may use' : 'its band'}.` : 'Part of it is outside the band.'}`)) : null,
+    duty ? press('dutyCycle', h('b', {}, `${minutes} minutes of each hour`), h('span', { class: `hour${isMuch ? ' out' : ''}` }, Array.from({ length: 60 }, (_, i) => h('i', { class: i < Math.round(duty * 0.6) ? 'used' : '' }))), h('span', { class: isMuch ? 'hint wrong' : 'hint' }, `The most a repeater may send: ${duty} % of the time. ${isMuch ? `The band allows ${most} %.` : ''}`)) : null,
+    press('floodMax', h('b', {}, 'How many repeaters may pass it on'), h('span', { class: 'hops' }, hops.map(([k, name]) => { const n = Number(of(k)); return h('span', {}, h('span', {}, name), h('span', { class: 'bar' }, h('i', { style: `width: ${Math.max(n / 64 * 100, 1)}%` })), h('span', {}, n >= 64 ? 'no limit' : `${n} hops`)); })), h('span', { class: 'hint' }, 'A flood is a message that every repeater passes on. Each time is a hop.')));
+}
+const FIGURES = { regions: mapFigure, names: nameFigure, channels: channelFigure, settings: radioFigure };
+/** Drawn again as the file changes; a file too far from the schema has none. */
+function drawFigures() {
+  if (!state.id || !state.schema) return;
+  const { doc } = current();
+  for (const el of document.querySelectorAll('[data-figure]')) {
+    let made = null;
+    try { made = (el.dataset.figure === 'distances' ? distanceFigure : FIGURES[el.dataset.figure])(doc); } catch { /* not yet a whole file */ }
+    el.replaceChildren(...[made].filter(Boolean));
+  }
+}
+const figure = name => h('div', { 'data-figure': name });
+
+// ---- the form: made from the schema
+
+const fieldId = path => `f-${path.join('-')}`;
+/** What tells one kind from another: its fixed word, else the fields only it asks for. */
+function variantName(raw, root) {
+  const s = resolve(raw, root), fixed = Object.entries(s.properties ?? {}).find(([k, p]) => (s.required ?? []).includes(k) && ('const' in p || p.enum));
+  if (fixed) return fixed[1].enum ? fixed[1].enum.join(' or ') : String(fixed[1].const);
+  return s.type === 'null' ? 'null' : (s.required ?? []).filter(k => k !== 'name').join(' + ') || s.type || 'value';
+}
+const isScalar = s => ['string', 'number', 'integer'].includes(s.type) || s.enum || 'const' in s;
+
+function field(raw, path, value) {
+  const root = state.schema, s = resolve(raw, root);
+  if (s.oneOf || (s.anyOf && s.anyOf.some(v => ['object', 'array'].includes(resolve(v, root).type)))) return variantField(s.oneOf ?? s.anyOf, path, value);
+  if (s.anyOf) return scalarField(s.anyOf.map(v => resolve(v, root)), path, value);
+  if (path.length === 1 && state.defaults?.[path[0]] && ['settings', 'distances'].includes(path[0])) return chosenField(s, path, value ?? {});
+  if (s.type === 'object') return s.properties ? objectField(s, path, value) : mapField(s, path, value);
+  if (s.type === 'array') return listField(s, path, value);
+  if (s.type === 'boolean' || s.const === true) return h('label', { class: 'row' }, h('input', { type: 'checkbox', id: fieldId(path), checked: value === true, onchange: e => e.target.checked || !removable(path) ? setAt(path, e.target.checked, { redraw: false }) : removeAt(path) }), 'yes');
+  return scalarField([s], path, value);
+}
+const removable = path => { const parent = parentOf(current().doc, path), known = path.length > 1 && /^(default|prefer)$/.test(path.at(-1)); return known && isObject(parent); };
+/** Settings and distances: each with what every country gets, and the country's own where it has chosen. */
+function chosenField(s, path, own) {
+  const root = state.schema, usual = state.defaults[path[0]];
+  return h('div', {}, Object.keys(s.properties).map(k => {
+    const at = [...path, k], { name, unit, help } = wordsOf(at), prop = resolve(s.properties[k], root), isOwn = k in own, must = (s.required ?? []).includes(k);
+    const start = () => ({ value: usual[k] ?? blank(prop.properties.value, root), source: '' });
+    return h('div', { class: `choice${isOwn ? ' own' : ''}`, 'data-path': at.join('/') },
+      h('div', { class: 'row' }, h('span', { class: 'name' }, name, unit ? h('span', { class: 'muted' }, `, ${unit}`) : null),
+        isOwn ? null : h('span', { class: 'muted' }, usual[k] === null ? 'nothing is set' : amount(at, usual[k])),
+        isOwn ? must ? null : h('button', { class: 'small', type: 'button', onclick: () => removeAt(at) }, usual[k] === null ? 'Set nothing' : `Back to the usual: ${amount(at, usual[k])}`)
+          : h('button', { class: 'small', type: 'button', 'aria-label': `Choose ${name}`, onclick: () => edit(doc => { (doc[path[0]] ??= {})[k] = start(); }, { focus: [...at, 'value'] }) }, 'Choose another')),
+      help ? h('p', { class: 'hint' }, help) : null,
+      isOwn ? objectField(prop, at, own[k]) : null);
+  }));
+}
+function variantField(variants, path, value) {
+  const root = state.schema, i = variantOf(variants, value, root);
+  const select = h('select', { 'aria-label': `Kind of ${pathText(path)}`, onchange: e => {
+    // what both kinds have is kept
+    const next = blank(variants[e.target.value], root), props = resolve(variants[e.target.value], root).properties ?? {};
+    if (isObject(next) && isObject(value)) for (const [k, v] of Object.entries(value)) if (k in props && !validate(props[k], v, root).length) next[k] = v;
+    setAt(path, next);
+  } }, variants.map((v, n) => h('option', { value: n, selected: n === i }, VARIANTS[variantName(v, root)] ?? variantName(v, root))));
+  select.value = i;
+  return h('div', { class: 'field' }, select, field(variants[i], path, value));
+}
+/** What a value is chosen from, by its name: a level, or a word beside the levels. */
+function choicesOf(kinds, path) {
+  const doc = current().doc, levels = (doc.levels ?? []).filter(l => l?.id).map(l => [l.id, text(l.label) && text(l.label) !== l.id ? `${l.id} (${text(l.label)})` : l.id]), key = path.filter(k => typeof k === 'string').join('.');
+  if (key === 'levels.id') return null;
+  if (kinds.some(k => k.ref === '#/$defs/id')) return levels;
+  if (/^naming\.(place|heading)\.from$/.test(key)) return [['places', 'places: towns, villages and districts'], ...levels];
+  if (key === 'settings.defaultRegion.value') return [['country', 'the country'], ['none', 'none'], ...levels];
+  return null;
+}
+function pickField(choices, path, value) {
+  const all = choices.some(([v]) => v === value) ? choices : [[value ?? '', value ? `${value} (not there)` : 'Choose one'], ...choices];
+  const input = h('select', { id: fieldId(path), onchange: e => setAt(path, e.target.value, { redraw: false }) }, all.map(([v, name]) => h('option', { value: v }, name)));
+  input.value = value ?? '';
+  return input;
+}
+/** A distance: one of those with a name, or a number of its own. */
+function distanceField(names, path, value) {
+  const isOwn = typeof value === 'number', kmOf = n => current().doc.distances?.[n]?.value ?? state.defaults?.distances?.[n];
+  const input = h('select', { id: isOwn ? `${fieldId(path)}-kind` : fieldId(path), 'aria-label': `Distance for ${pathText(path)}`, onchange: e => setAt(path, e.target.value === '' ? kmOf(value) ?? 0 : e.target.value, { focus: path }) },
+    names.map(n => h('option', { value: n }, `${WORDS[`distances.${n}`]?.[0] ?? n}, ${kmOf(n) ?? '?'} km`)), h('option', { value: '' }, 'Another distance'));
+  input.value = isOwn ? '' : value;
+  return h('div', { class: 'row' }, input, isOwn ? scalarField([{ type: 'number' }], path, value) : null);
+}
+/** Whose texts are sentences. */
+const LONG = /^(summary|convention|hint|about|why|note|roam|demands|limitNote|notes)$/;
+/** One value of a few simple kinds: text, a number, a word from a list, or none. */
+function scalarField(kinds, path, value) {
+  const choices = choicesOf(kinds, path), distances = kinds.find(k => k.enum?.includes('wide'));
+  if (choices) return pickField(choices, path, value);
+  if (distances) return distanceField(distances.enum, path, value);
+  const words = kinds.flatMap(k => k.enum ?? ('const' in k ? [k.const] : [])), canBeNull = kinds.some(k => k.type === 'null'), open = kinds.some(k => isScalar(k) && !k.enum && !('const' in k));
+  const numeric = kinds.some(k => ['number', 'integer'].includes(k.type)), onlyNumeric = numeric && kinds.every(k => ['number', 'integer', 'null'].includes(k.type) || typeof k.const === 'number');
+  const read = t => numeric && /^\s*-?\d+([.,]\d+)?\s*$/.test(t) ? Number(t.replace(',', '.')) : words.find(w => String(w) === t) ?? t;
+  const doc = current().doc, isRegion = kinds.some(k => k.ref === '#/$defs/tag') && path[0] !== 'tag', isDate = kinds.some(k => k.pattern?.startsWith('^\\d{4}'));
+  const suggestions = [...words, ...(isRegion ? [...(doc.always ?? []).map(a => a.region), path[0] === 'channels' ? doc.tag : null].filter(Boolean) : [])];
+  let input;
+  if (!open) input = h('select', { id: fieldId(path), onchange: e => setAt(path, read(e.target.value), { redraw: false }) }, words.map(w => h('option', { value: String(w) }, VALUES[path.at(-2)]?.[w] ?? VALUES[path.at(-1)]?.[w] ?? String(w))), words.includes(value) ? null : h('option', { value: shown(value) }, shown(value)));
+  else if (typeof value === 'string' && !suggestions.length && !numeric && (value.length > 60 || LONG.test(path.at(-2)) && typeof path.at(-1) === 'string')) input = h('textarea', { id: fieldId(path), rows: 2, oninput: e => setAt(path, e.target.value.replace(/\s*\n\s*/g, ' '), { redraw: false, key: path.join('/') }) });
+  else input = h('input', { id: fieldId(path), list: suggestions.length ? `${fieldId(path)}-list` : undefined, inputmode: onlyNumeric ? 'decimal' : undefined, disabled: value === null, autocomplete: 'off', type: isDate ? 'date' : undefined,
+    oninput: e => setAt(path, read(e.target.value), { redraw: false, key: path.join('/') }) });
+  input.value = value === null ? '' : String(value ?? '');
+  if (path[0] === 'levels' && path.length === 3 && path[2] === 'id' && current().loaded.levels?.some(l => l.id === value)) input.readOnly = true;
+  return h('div', { class: 'row' }, input, suggestions.length && open ? h('datalist', { id: `${fieldId(path)}-list` }, [...new Set(suggestions)].map(w => h('option', { value: String(w) }))) : null,
+    canBeNull ? h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: value === null, onchange: e => setAt(path, e.target.checked ? null : blank(kinds.find(k => k.type !== 'null'), state.schema)) }), 'none') : null);
+}
+const remember = (key, open) => open ? state.open.add(key) : state.open.delete(key);
+const removeButton = (path, what) => h('button', { class: 'small', type: 'button', 'aria-label': `Remove ${what}`, onclick: () => removeAt(path) }, 'Remove');
+const addButton = (path, onclick) => h('button', { class: 'small', type: 'button', onclick }, `+ ${wordsOf(path).name}`);
+function labelled(s, path, value, canGo) {
+  const simple = isScalar(s) || s.anyOf, { name, unit, help } = wordsOf(path);
+  return h('div', { class: 'field', 'data-path': path.join('/') }, h('div', { class: 'row' }, h(simple ? 'label' : 'span', { class: 'name', for: simple ? fieldId(path) : undefined }, name, unit ? h('span', { class: 'muted' }, `, ${unit}`) : null), canGo ? removeButton(path, name) : null),
+    help ?? s.description ? h('p', { class: 'hint' }, help ?? s.description) : null, field(s, path, value), path.join('.') === 'naming.template' ? h('p', { class: 'hint', id: 'reads' }) : null);
+}
+function objectField(s, path, value) {
+  const root = state.schema, required = new Set(s.required ?? []), here = isObject(value) ? value : {}, absent = Object.keys(s.properties).filter(k => !(k in here));
+  return h('div', { class: path.length ? 'group' : 'field' },
+    Object.keys(here).map(k => s.properties[k] ? labelled(resolve(s.properties[k], root), [...path, k], here[k], !required.has(k))
+      : h('div', { class: 'field', 'data-path': [...path, k].join('/') }, h('div', { class: 'row' }, h('span', { class: 'name' }, k), h('span', { class: 'chip warn' }, 'not a known field'), removeButton([...path, k], k)))),
+    absent.length ? h('div', { class: 'row' }, absent.map(k => addButton([...path, k], () => setAt([...path, k], blank(s.properties[k], root), { focus: [...path, k] })))) : null);
+}
+/** A field for each language, or any other name the schema allows. */
+function mapField(s, path, value) {
+  const here = value ?? {}, isText = Boolean(s.propertyNames);
+  const add = k => { if (k && !(k in here)) setAt([...path, k], blank(s.additionalProperties, state.schema), { focus: [...path, k] }); };
+  const input = h('input', { 'aria-label': `New name in ${pathText(path)}`, placeholder: 'name', size: 6 });
+  const others = [...new Set([...(current().doc.languages ?? []), ...Object.keys(current().doc.names ?? {})])].filter(k => !(k in here));
+  const one = k => { const name = isText ? languageName(k) : k; return h('div', { class: 'field', 'data-path': [...path, k].join('/') }, h('div', { class: 'row' }, h('label', { class: 'hint', for: fieldId([...path, k]) }, name), (s.required ?? []).includes(k) ? null : removeButton([...path, k], name)), field(s.additionalProperties, [...path, k], here[k])); };
+  if (!isText) return h('div', { class: 'field' }, Object.keys(here).map(one), h('div', { class: 'row' }, input, h('button', { class: 'small', type: 'button', onclick: () => add(input.value.trim()) }, 'Add')));
+  // English is what the site shows; the others are there for when it is translated
+  const rest = Object.keys(here).filter(k => k !== 'en'), key = [...path, '*'].join('/');
+  return h('div', { class: 'field' }, 'en' in here ? one('en') : null, h('details', { class: 'more', open: state.open.has(key), ontoggle: e => remember(key, e.target.open) },
+    h('summary', {}, rest.length ? `In ${rest.map(languageName).join(', ')}` : 'In other languages'), h('div', { class: 'field' }, rest.map(one), others.length ? h('div', { class: 'row' }, others.map(k => h('button', { class: 'small', type: 'button', onclick: () => add(k) }, `+ ${languageName(k)}`))) : null)));
+}
+/** What one of a list says, for its closed line. */
+function inShort(path, v) {
+  try {
+    if (path.length === 1 && path[0] === 'channels') return 'every' in v ? text(v.note) : channelText(v)[3];
+    if (path.length === 1 && path[0] === 'levels') return [text(v.label), v.tag].filter((t, i, all) => t && t !== v.id && all.indexOf(t) === i).join(', ');
+    return path.at(-1) === 'join' ? joinText(v) : '';
+  } catch { return ''; }
+}
+/** What the numbers of a list of a fixed length are. */
+const NUMBERS = { 'map.view': ['West', 'South', 'East', 'North'], 'settings.timing.value': ['From neighbours', 'txdelay', 'direct.txdelay', 'rxdelay'], coordinates: ['Latitude', 'Longitude'] };
+function numbersField(s, path, value) {
+  const keys = path.filter(k => typeof k === 'string'), names = NUMBERS[keys.join('.')] ?? NUMBERS[keys.at(-1)] ?? ['From', 'To'], list = Array.isArray(value) ? value : [];
+  return h('div', { class: 'numbers', style: `--n: ${s.minItems}` }, Array.from({ length: s.minItems }, (_, i) => h('label', {}, h('span', { class: 'hint' }, names[i] ?? i + 1), scalarField([resolve(s.items, state.schema)], [...path, i], list[i]))));
+}
+function listField(s, path, value) {
+  if (s.minItems && s.minItems === s.maxItems && isScalar(resolve(s.items, state.schema))) return numbersField(s, path, value);
+  const root = state.schema, items = Array.isArray(value) ? value : [], it = resolve(s.items, root), simple = !it.oneOf && it.type !== 'object';
+  const move = (i, by) => edit(doc => { const l = path.reduce((v, k) => v[k], doc), [x] = l.splice(i, 1); l.splice(i + by, 0, x); });
+  const tools = i => [h('button', { class: 'small', type: 'button', 'aria-label': `Move ${pathText([...path, i])} up`, disabled: i === 0, onclick: () => move(i, -1) }, '↑'),
+    h('button', { class: 'small', type: 'button', 'aria-label': `Move ${pathText([...path, i])} down`, disabled: i === items.length - 1, onclick: () => move(i, 1) }, '↓'), removeButton([...path, i], pathText([...path, i]))];
+  return h('div', { class: 'group' }, items.map((v, i) => {
+    const at = [...path, i], key = at.join('/');
+    if (simple) return h('div', { class: 'row', 'data-path': key }, field(s.items, at, v), tools(i));
+    return h('details', { 'data-path': key, open: state.open.has(key), ontoggle: e => remember(key, e.target.open) },
+      h('summary', {}, `${i + 1}. ${titleOf(v)}`, h('span', { class: 'hint' }, ` ${inShort(path, v)}`)), h('div', { class: 'field' }, h('div', { class: 'row' }, tools(i)), field(s.items, at, v)));
+  }), h('div', { class: 'row' }, h('button', { class: 'small', type: 'button', onclick: () => { state.open.add([...path, items.length].join('/')); edit(doc => path.reduce((v, k) => v[k], doc).push(blank(s.items, root)), { focus: [...path, items.length] }); } }, '+ Add')));
+}
+const PARTS = {
+  regions: ['Regions', ['tag', 'parent', 'always', 'levels', 'distances', 'abroad', 'place']], names: ['Repeater names', ['naming']], channels: ['Channels', ['channels']], settings: ['Settings', ['settings', 'radio']],
+  about: ['About', ['names', 'languages', 'about', 'community', 'examples']], data: ['Data and map', ['sources', 'map', 'search']], file: ['The file', ['$schema', 'format', 'id']],
+};
+const partOf = key => Object.keys(PARTS).find(p => PARTS[p][1].includes(key)) ?? 'file';
+function drawForm(doc) {
+  const s = state.schema, keys = [...new Set([...PARTS[state.part][1], ...Object.keys(doc), ...Object.keys(s.properties)])].filter(k => partOf(k) === state.part && (k in doc || k in s.properties));
+  return [h('div', { class: 'edit' }, h('div', { class: 'side' }, h('input', { type: 'search', id: 'find', placeholder: 'Find a field', 'aria-label': 'Find a field', autocomplete: 'off', oninput: e => drawFound(e.target.value) }), h('div', { id: 'found', role: 'status' }), h('nav', { class: 'parts', id: 'parts', 'aria-label': 'Parts of the file' })), h('div', {}, state.part in FIGURES ? figure(state.part) : null, keys.map(k => {
+    const prop = s.properties[k] && resolve(s.properties[k], s), required = s.required.includes(k), { name, help } = wordsOf([k]);
+    if (!prop) return h('section', { class: 'card', 'data-path': k }, h('div', { class: 'row' }, h('span', { class: 'name' }, k), h('span', { class: 'chip warn' }, 'not a known field'), removeButton([k], k)));
+    // distances are there to choose from also where the country has none of its own
+    const isThere = k in doc || k === 'distances';
+    return h('section', { class: 'card', 'data-path': k }, h('div', { class: 'row' }, h('h2', {}, name), required ? isThere ? null : h('span', { class: 'chip warn' }, 'required') : k in doc && k !== 'distances' ? removeButton([k], name) : null),
+      help ?? prop.description ? h('p', { class: 'hint' }, help ?? prop.description) : null,
+      k === 'distances' ? figure('distances') : null,
+      h('div', { class: 'field' }, isThere ? field(prop, [k], doc[k]) : addButton([k], () => setAt([k], blank(s.properties[k], s), { focus: [k] }))));
+  })))];
+}
+/** A name as the template gives it, with the example's place. */
+function readsAs(doc) {
+  const name = String(doc.naming?.template ?? '').replace(/\{([^}]*)\}/g, (_, inner) => inner === 'place' ? doc.examples?.place ?? '‹place›' : `‹${inner.split('|').map(id => text(doc.levels?.find(l => l.id === id)?.label) || id).join(', or ')}›`);
+  return `Reads as: ${doc.naming?.upperCase ? name.toUpperCase() : name}`;
+}
+/** Everything that can be found by its name or by what it says. */
+function findable(v, path = []) {
+  if (Array.isArray(v) || (isObject(v) && !('en' in v))) return [...(path.length ? [{ path, says: titleOf(v) }] : []), ...Object.entries(v).flatMap(([k, x]) => findable(x, [...path, Array.isArray(v) ? Number(k) : k]))];
+  return [{ path, says: isObject(v) ? Object.values(v).join(' ') : String(v ?? '') }];
+}
+function drawFound(sought) {
+  const doc = current().doc, words = sought.toLowerCase().split(/\s+/).filter(Boolean);
+  const more = ['settings', 'distances'].flatMap(k => Object.keys(state.defaults?.[k] ?? {}).filter(n => !(n in (doc[k] ?? {}))).map(n => ({ path: [k, n], says: '' })));
+  const found = words.length ? [...findable(doc), ...more].map(one => ({ ...one, name: pathText(one.path) })).filter(({ path, says, name }) => { const all = `${name} ${path.at(-1)} ${says}`.toLowerCase(); return words.every(w => all.includes(w)); }) : [];
+  const own = ({ path }) => words.every(w => `${wordsOf(path).name} ${path.at(-1)}`.toLowerCase().includes(w)) ? 0 : 1;
+  $('found').replaceChildren(...found.sort((a, b) => own(a) - own(b) || a.path.length - b.path.length).slice(0, 12).map(({ path, name }) => h('button', { type: 'button', onclick: () => show(path) }, name)), ...(words.length && !found.length ? [h('p', { class: 'hint' }, 'Nothing found.')] : []));
+}
+function drawParts() {
+  const nav = $('parts'), c = current();
+  if (!nav) return;
+  const count = list => list.reduce((all, { path }) => { const p = partOf(path[0]); return { ...all, [p]: (all[p] ?? 0) + 1 }; }, {});
+  const wrong = count(problems()), changed = count(changes(c.loaded, c.doc));
+  nav.replaceChildren(...Object.entries(PARTS).map(([id, [name]]) => h('button', { type: 'button', 'aria-current': id === state.part ? 'true' : undefined, onclick: () => { state.part = id; draw(); scrollTo(0, 0); $('parts').querySelector('[aria-current]').focus(); } }, name,
+    wrong[id] ? h('span', { class: 'count warn', 'aria-label': `${wrong[id]} to correct` }, wrong[id]) : changed[id] ? h('span', { class: 'count', 'aria-label': `${changed[id]} changed` }, changed[id]) : null)));
+}
+
+// ---- changes since the file was opened
+
+function changes(a, b, path = []) {
+  if (same(a, b)) return [];
+  if (isObject(a) && isObject(b)) return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap(k => changes(a[k], b[k], [...path, k]));
+  const isMoved = () => same(a.map(v => JSON.stringify(v)).sort(), b.map(v => JSON.stringify(v)).sort());
+  if (Array.isArray(a) && Array.isArray(b) && a.length === b.length && !isMoved()) return a.flatMap((v, i) => changes(v, b[i], [...path, i]));
+  return [{ path, from: a, to: b }];
+}
+/** What a change was and is, in short: of a list, only what came and went. */
+function saidChange({ path, from, to }) {
+  // a setting or a distance: its value; without one, what every country gets
+  const usual = path.length === 2 ? state.defaults?.[path[0]]?.[path[1]] : undefined;
+  const say = v => v === undefined ? usual === undefined || usual === null ? 'nothing' : `the usual, ${amount(path, usual)}` : isObject(v) && 'value' in v ? amount(path, v.value) : isObject(v) || Array.isArray(v) ? inline(v) : amount(path.at(-1) === 'value' ? path.slice(0, -1) : path, v);
+  if (!Array.isArray(from) || !Array.isArray(to)) return [say(from), say(to)];
+  const only = (list, other) => list.filter(v => !other.some(o => same(o, v))).map(v => titleOf(v) || inline(v)).join(', ');
+  const gone = only(from, to), come = only(to, from);
+  const kept = (list, other) => list.filter(v => other.some(o => same(o, v)));
+  const isMoved = !same(kept(from, to), kept(to, from));
+  return gone || come ? [gone || '—', `${come || '—'}${isMoved ? ', and the others in another order' : ''}`] : ['the order before', 'another order'];
+}
+/** For the pull request: what changed, and the reason given. */
+function describe(c, list) {
+  const cell = v => v.replace(/[\\|]/g, '\\$&').replace(/\s+/g, ' ');
+  return [`| ${text(c.doc.names)} | Was | Is |`, '|---|---|---|', ...list.map(x => `| ${[pathText(x.path), ...saidChange(x)].map(cell).join(' | ')} |`), '', '**Where it comes from**', '', c.reason.trim() || '…', '', ...(warnings(c).length ? ['**Worth a look**', '', ...warnings(c).map(w => `- ${pathText(w.path)}: ${w.message}`), ''] : [])].join('\n');
+}
+const copyButton = (label, read, props = {}) => { const b = h('button', { type: 'button', ...props, onclick: async () => { await navigator.clipboard.writeText(read()); b.textContent = 'Copied'; setTimeout(() => { b.textContent = label; }, 2000); } }, label); return b; };
+const CONTACT = 'meshno.cloning239@passmail.com';
+/** The same by email, for who has no account there. A long one is pasted: a link does not hold it. */
+function mailTo(c, list) {
+  const lines = [...list.map(x => { const [was, is] = saidChange(x); return `${pathText(x.path)}\n  was: ${was}\n  is: ${is}`; }), `Where it comes from: ${c.reason.trim() || '…'}`, ...warnings(c).map(w => `Worth a look: ${pathText(w.path)}: ${w.message}`)].join('\n\n');
+  const link = body => `mailto:${CONTACT}?subject=${encodeURIComponent(`MeshNO: ${text(c.doc.names)}`)}&body=${encodeURIComponent(body)}`;
+  return link(lines).length < 1900 ? { href: link(lines) } : { href: link('Paste the changes here.'), lines };
+}
+/** To a pull request, without git: GitHub makes the fork. */
+function drawPropose(c, list) {
+  const file = `${c.doc.id}.json`, isNew = same(c.loaded, {}), left = problems().length;
+  const url = isNew ? `${GITHUB}/new/main/countries?filename=${file}` : `${GITHUB}/edit/main/countries/${file}`;
+  const reason = h('textarea', { id: 'reason', rows: 2, placeholder: 'An official source, or where the community agreed on it', value: c.reason, oninput: e => { c.reason = e.target.value; keep(); address(); } });
+  const mail = h('a', { class: 'button', onclick: () => { const { lines } = mailTo(c, list); if (lines) void navigator.clipboard.writeText(lines); } }, 'Send it by email'), address = () => { mail.href = mailTo(c, list).href; };
+  address();
+  return card('Propose it',
+    left ? h('p', {}, h('span', { class: 'chip warn' }, `${left} ${left === 1 ? 'problem' : 'problems'} to correct first`)) : null,
+    isNew ? h('p', {}, 'A new country also needs its data. ', h('a', { href: `${GITHUB}/issues/new?template=country.yml`, target: '_blank', rel: 'noopener' }, 'Open an issue first'), ', and we help with the rest.') : null,
+    h('ol', { class: 'steps' },
+      h('li', {}, h('label', { for: 'reason' }, 'Where does the change come from?'), reason),
+      h('li', {}, h('b', {}, 'Without a GitHub account: '), left ? h('span', { class: 'hint' }, 'when the problems are corrected.') : mail, left ? null : h('p', { class: 'hint' }, mailTo(c, list).lines ? 'It is long, so it is copied: paste it into the email.' : 'Your email program opens with the changes written out. That is all.'))),
+    h('h3', {}, 'With a GitHub account'), h('p', { class: 'hint' }, 'You make the change in a copy of your own there, and ask us to take it in. That is called a pull request.'),
+    h('ol', { class: 'steps' },
+      h('li', {}, copyButton('Copy the file', () => serialise(c.doc, c.spread), { class: 'main', disabled: left > 0 })),
+      h('li', {}, h('a', { href: url, target: '_blank', rel: 'noopener' }, `Open ${file} on GitHub`), `. Sign in, and let it make your own copy (a fork). ${isNew ? 'Paste the file there.' : 'Select everything in the file there, and paste over it.'}`),
+      h('li', {}, 'Press “Commit changes”, then “Propose changes” and “Create pull request”.'),
+      h('li', {}, copyButton('Copy the description', () => describe(c, list)), ' Paste it over the text there, and create the pull request.')),
+    h('p', { class: 'hint' }, 'The checks then run, the names of regions among them, and we look at it. Your GitHub name is public there. Never put in a password, a key, or the position of someone’s repeater.'));
+}
+const drawChanges = c => {
+  const list = changes(c.loaded, c.doc);
+  if (!list.length) return [card('Nothing is changed yet', h('p', { class: 'muted' }, 'Change something under Edit, and it is listed here, with how to propose it.'))];
+  const back = x => x.from === undefined ? removeAt(x.path) : setAt(x.path, clone(x.from));
+  const discard = h('button', { class: 'small', type: 'button', onclick: () => edit(doc => { for (const k of Object.keys(doc)) delete doc[k]; Object.assign(doc, clone(c.loaded)); }) }, 'Put everything back');
+  return [card(`${list.length} ${list.length === 1 ? 'change' : 'changes'}`, table(['Where', 'Was', 'Is', ''], list.map(x => { const [was, is] = saidChange(x); return tr([pathText(x.path), h('span', { class: 'minus' }, was), is, x.path.length ? h('button', { class: 'small', type: 'button', 'aria-label': `Put back ${pathText(x.path)}`, onclick: () => back(x) }, 'Put back') : null]); })), same(c.loaded, {}) ? null : discard), drawPropose(c, list)];
+};
+
+// ---- the page
+
+const TABS = { view: 'Overview', edit: 'Edit', changes: 'Changes', json: 'JSON' };
+function draw(refused = []) {
+  const ready = state.schema && state.id, main = $('main');
+  drawPicker();
+  const top = refused.length ? h('section', { class: 'card problems', role: 'alert' }, h('h2', {}, 'Could not read'), h('ul', {}, refused.map(r => h('li', {}, r)))) : null;
+  if (!ready) {
+    const missing = [state.schema ? null : 'country.schema.json', state.countries.size ? null : 'a country file'].filter(Boolean);
+    main.replaceChildren(...[top, h('section', { class: 'card drop' }, h('h2', {}, 'Open the countries folder, or drop its files here'), h('p', { class: 'muted' }, `Still needed: ${missing.join(' and ')}. defaults.json is optional. Nothing leaves this computer.`))].filter(Boolean));
+    drawStatus(); return;
+  }
+  const c = current(), tabs = { view: () => [h('div', { class: 'overview' }, drawView(c.doc))], edit: () => drawForm(c.doc), changes: () => drawChanges(c), json: () => [h('section', { class: 'card' }, h('pre', {}, serialise(c.doc, c.spread)))] };
+  let body;
+  // a file can be so far from the schema that there is nothing to lay out: its problems are still listed
+  try { body = tabs[state.tab](); } catch (e) { body = [card('This file cannot be shown here', h('p', { class: 'muted' }, 'Its problems are listed above. Correct them in the JSON itself.'), h('p', { class: 'hint' }, e.message))]; }
+  const y = scrollY, note = state.note, was = document.activeElement, held = was?.id ? `#${CSS.escape(was.id)}` : was?.getAttribute('aria-label') ? `[aria-label="${CSS.escape(was.getAttribute('aria-label'))}"]` : null;
+  const kept = note && h('section', { class: 'card', role: 'status' }, note.names.length ? h('p', {}, `Your changes from last time are back: ${note.names.join(', ')}.`) : null,
+    note.lost.length ? h('p', {}, `Changed in the file since, and left as it is there: ${note.lost.join(', ')}.`) : null, h('button', { class: 'small', type: 'button', onclick: () => { state.note = null; draw(); } }, 'Close'));
+  main.replaceChildren(...[top, kept, h('div', { class: 'tabs', role: 'tablist' }, Object.entries(TABS).map(([id, name]) => h('button', { role: 'tab', 'aria-selected': String(state.tab === id), onclick: () => { state.tab = id; draw(); } }, name))), h('div', { id: 'status' }), ...body.filter(Boolean)].filter(Boolean));
+  drawStatus();
+  // the focus stays where it was, if that is still there
+  if (held && document.activeElement !== was) document.querySelector(held)?.focus({ preventScroll: true });
+  scrollTo(0, y);
+}
+function drawPicker() {
+  const pick = $('pick');
+  pick.hidden = !state.countries.size; $('new').hidden = !state.schema;
+  pick.replaceChildren(...[...state.countries].map(([id, c]) => h('option', { value: id }, text(c.doc.names) || id)));
+  if (state.id) pick.value = state.id;
+}
+function drawStatus() {
+  const c = state.id && state.schema ? current() : null;
+  for (const id of ['copy', 'export']) $(id).disabled = !c || problems().length > 0;
+  $('propose').disabled = !c || !changes(c.loaded, c.doc).length;
+  $('undo').disabled = !c?.history.length; $('redo').disabled = !c?.future.length;
+  if (!c) return;
+  const list = problems(), dirty = changes(c.loaded, c.doc).length, unknown = [...unknownKeywords(state.schema)];
+  $('propose').textContent = dirty ? `Propose (${dirty})` : 'Propose';
+  drawParts(); drawFigures();
+  const on = document.querySelector('#parts [aria-current]');
+  if (on) on.parentElement.scrollLeft = on.offsetLeft - 16;
+  if ($('reads')) $('reads').textContent = readsAs(c.doc);
+  $('home').href = `../?p=countries&country=${encodeURIComponent(c.doc.id)}${['names', 'channels', 'settings', 'about'].includes(state.part) ? `&tab=${state.part}` : ''}`;
+  for (const el of document.querySelectorAll('[aria-invalid]')) el.removeAttribute('aria-invalid');
+  for (const el of document.querySelectorAll('.err')) el.remove();
+  for (const p of list) {
+    const el = document.getElementById(fieldId(p.path));
+    if (!el || el.hasAttribute('aria-invalid')) continue;
+    el.setAttribute('aria-invalid', 'true');
+    el.closest('.row, .field')?.after(h('p', { class: 'err' }, p.message));
+  }
+  $('status').replaceChildren(
+    list.length ? h('section', { class: 'card problems', role: 'status' }, h('h2', {}, `${list.length} ${list.length === 1 ? 'problem' : 'problems'}`), h('ul', {}, list.map(p => h('li', {}, h('button', { type: 'button', onclick: () => show(p.path) }, pathText(p.path)), `: ${p.message}`))))
+      : h('p', { class: 'row muted', role: 'status' }, h('span', { class: 'chip' }, 'No problems'), dirty ? `${dirty} ${dirty === 1 ? 'change' : 'changes'}${state.isKept ? ', kept in this browser' : ''}` : 'Change what is wrong, then press Propose. Nothing is sent from here.'),
+    ...(warnings(c).length ? [h('section', { class: 'card look', role: 'status' }, h('h2', {}, 'Worth a look'), h('ul', {}, warnings(c).map(w => h('li', {}, h('button', { type: 'button', onclick: () => show(w.path) }, pathText(w.path)), `: ${w.message}`))))] : []),
+    ...(unknown.length ? [h('p', { class: 'hint' }, `The schema uses rules this tool does not check: ${unknown.join(', ')}.`)] : []));
+}
+/** Open the form at a field. */
+function show(path) {
+  state.tab = 'edit'; state.part = partOf(path[0]);
+  path.forEach((_, i) => { const at = path.slice(0, i + 1).join('/'); state.open.add(at); if (path[i + 1] !== 'en') state.open.add(`${at}/*`); });
+  draw();
+  let el = null;
+  for (let n = path.length; n && !el; n--) el = document.querySelector(`[data-path="${CSS.escape(path.slice(0, n).join('/'))}"]`);
+  el?.scrollIntoView({ block: 'center' });
+  el?.classList.add('found');
+  (document.getElementById(fieldId(path)) ?? el?.querySelector('input, select, button'))?.focus({ preventScroll: true });
+}
+
+// ---- controls
+
+$('openFolder').onclick = () => $('folder').click();
+$('openFiles').onclick = () => $('files').click();
+for (const id of ['folder', 'files']) $(id).onchange = async e => { await load([...e.target.files]); e.target.value = ''; };
+$('pick').onchange = e => { state.id = e.target.value; draw(); };
+$('new').onclick = () => {
+  const id = prompt('Two letters for the new country, such as fi');
+  if (!id) return;
+  if (!/^[a-z]{2}$/.test(id) || state.countries.has(id)) { alert('Two small letters, not one already open.'); return; }
+  const doc = { $schema: 'country.schema.json', ...blank(state.schema, state.schema), id, tag: id };
+  state.countries.set(id, fresh(doc, id));
+  state.id = id; state.tab = 'edit'; draw();
+};
+const step = (from, to) => () => { const c = current(); c[to].push(JSON.stringify(c.doc)); c.doc = JSON.parse(c[from].pop()); c.lastKey = null; keep(); draw(); };
+$('undo').onclick = step('history', 'future');
+$('redo').onclick = step('future', 'history');
+$('copy').onclick = async e => { e.stopPropagation(); const c = current(); let said = 'Copied'; try { await navigator.clipboard.writeText(serialise(c.doc, c.spread)); } catch { said = 'The browser did not let it be copied'; } $('copy').textContent = said; setTimeout(() => { $('copy').textContent = 'Copy the file'; }, 2000); };
+$('propose').onclick = () => { state.tab = 'changes'; draw(); scrollTo(0, 0); };
+$('export').onclick = () => {
+  const c = current(), url = URL.createObjectURL(new Blob([serialise(c.doc, c.spread)], { type: 'application/json' }));
+  h('a', { href: url, download: `${c.doc.id}.json` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+// the menu closes when something in it, or beside it, is pressed
+addEventListener('click', e => { if (!e.target.closest?.('#menu > summary')) $('menu').open = false; });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') $('menu').open = false;
+  // in a text the browser's own undo is the one meant
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.target.closest('input, textarea')) { e.preventDefault(); $(e.shiftKey ? 'redo' : 'undo').click(); }
+});
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); });
+addEventListener('dragleave', () => document.body.classList.remove('over'));
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); load([...e.dataTransfer.files]); });
+addEventListener('beforeunload', e => { if (!state.isKept && [...state.countries.values()].some(c => changes(c.loaded, c.doc).length)) e.preventDefault(); });
+
+loadServed().then(draw);
+</script>
+</body>
+</html>

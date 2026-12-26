@@ -1,0 +1,90 @@
+{
+  "$schema": "country.schema.json",
+  "format": 1,
+  "id": "no",
+  "tag": "no",
+  "parent": "europe",
+  "always": [
+    {"region": "europe", "name": {"en": "Europe"}},
+    {"region": "eu", "parent": "europe", "name": {"en": "Europe"}}
+  ],
+  "names": {"en": "Norway", "nb": "Norge"},
+  "languages": ["nb", "en"],
+  "about": {
+    "summary": {"en": "Regions follow the country's own divisions: landsdel, fylke and kommune, with city areas and the nearest airport."},
+    "convention": {"en": "The region types, their names and the flood limits are agreed on the Norwegian MeshCore Discord."},
+    "reviewed": "2026-11-24",
+    "blockNote": "landsdel, fylke, kommune and city all scope down from no"
+  },
+  "community": [
+    {"kind": "chat", "label": {"en": "Discord"}, "url": "https://discord.gg/yKq3z8vMJk", "for": {"en": "Where the regions are agreed."}},
+    {"kind": "wiki", "label": {"en": "meshwiki.no"}, "url": "https://meshwiki.no/", "for": {"en": "MeshCore in general."}}
+  ],
+  "radio": {
+    "name": "EU/UK (Narrow)",
+    "band": [869.4, 869.65],
+    "maxDutyCycle": 10,
+    "maxErpDbm": 27,
+    "source": "ERC Recommendation 70-03"
+  },
+  "settings": {
+    "frequency": {"value": 869.618, "source": "MeshCore community preset EU/UK (Narrow)"},
+    "bandwidth": {"value": 62.5, "source": "MeshCore community preset EU/UK (Narrow)"},
+    "spreadingFactor": {"value": 8, "source": "MeshCore community preset EU/UK (Narrow)"},
+    "dutyCycle": {"value": 10, "source": "ERC Recommendation 70-03, 869.40-869.65 MHz"}
+  },
+  "place": {
+    "level": "kommune",
+    "gapKm": "gap",
+    "describe": ["kommune", "fylke"],
+    "show": ["fylke", "landsdel"],
+    "hint": {"en": "Close is good enough, except near a kommune or fylke border, where the pin decides which regions it serves."}
+  },
+  "levels": [
+    {"id": "landsdel", "earlier": 1, "label": {"en": "landsdel", "nb": "landsdel"}, "about": {"en": "One of the five parts of the country."}, "tag": "no-{code}", "join": [{"rule": "inside"}, {"rule": "near", "km": "wide"}], "default": true, "limit": {"en": "Neighbouring landsdel", "nb": "Nabolandsdel"}},
+    {"id": "fylke", "earlier": 2, "label": {"en": "fylke", "nb": "fylke"}, "about": {"en": "The county, by its official number."}, "tag": "no-{code}", "join": [{"rule": "inside"}, {"rule": "near", "km": "medium"}], "default": true, "limit": {"en": "Neighbouring fylke", "nb": "Nabofylke"}},
+    {"id": "kommune", "earlier": 3, "label": {"en": "kommune", "nb": "kommune"}, "about": {"en": "The municipality, by its official number."}, "tag": "no-{code}", "parent": "fylke", "join": [{"rule": "inside"}, {"rule": "near", "km": "local"}], "default": true, "limit": {"en": "Neighbouring kommune", "nb": "Nabokommune"}},
+    {"id": "postnummer", "label": {"en": "postcode", "nb": "postnummer"}, "tag": null, "one": {"among": "kommune"}},
+    {"id": "by", "earlier": 4, "label": {"en": "city area", "nb": "byområde"}, "about": {"en": "A city and the country around it."}, "tag": "{code}", "join": [{"rule": "inside"}, {"rule": "radius", "km": "city"}], "default": true, "limit": {"en": "City area", "nb": "Byområde"}},
+    {"id": "flyplass", "label": {"en": "airport", "nb": "flyplass"}, "about": {"en": "The nearest airport, by its code."}, "tag": "{code}", "join": [{"rule": "nearest", "of": "airports"}]}
+  ],
+  "abroad": {"km": "abroad", "levels": ["landsdel", "fylke", "kommune"], "limit": {"en": "Neighbouring country", "nb": "Naboland"}},
+  "naming": {
+    "template": "NO-{postnummer|kommune} {place}",
+    "place": [
+      {"from": "postnummer", "unlessSharedBy": 20},
+      {"from": "places", "km": 3, "notNamed": "kommune"}
+    ],
+    "heading": [
+      {"from": "postnummer", "unlessSharedBy": 20},
+      {"from": "kommune"}
+    ]
+  },
+  "channels": [
+    {"name": "europe", "region": "europe"},
+    {"name": "norge", "region": "no"},
+    {"every": "landsdel", "note": {"en": "The landsdel", "nb": "Landsdelen"}},
+    {"every": "fylke", "note": {"en": "The fylke", "nb": "Fylket"}},
+    {"every": "kommune", "note": {"en": "The kommune", "nb": "Kommunen"}},
+    {"every": "by", "prefer": true},
+    {"name": "test", "yourOwn": "landsdel", "note": {"en": "For testing, in the landsdel"}, "roam": {"en": "add it again from here in another landsdel"}},
+    {"name": "bot", "yourOwn": "landsdel", "note": {"en": "For bots, in the landsdel"}, "roam": {"en": "add it again from here in another landsdel"}}
+  ],
+  "map": {"view": [4, 57.8, 31.5, 71.4]},
+  "search": {"levels": ["postnummer"]},
+  "examples": {
+    "place": "Nesttun",
+    "coordinates": "60.3775, 5.3866",
+    "postcode": "8006",
+    "name": "Sandvika",
+    "callSign": "LA1ABC",
+    "reach": {"place": "Bodø", "coordinates": [67.2804, 14.4049]},
+    "story": {"place": "Trondheim", "coordinates": [63.4, 10.434], "region": "no-5001"}
+  },
+  "sources": [
+    {"what": {"en": "Kommuner, fylker, the coast and postcode areas, with their names"}, "name": "Kartverket, through Geonorge", "url": "https://www.geonorge.no/", "licence": "CC BY 4.0", "licenceUrl": "https://creativecommons.org/licenses/by/4.0/", "demands": {"en": "Show “© Kartverket”, with a link to kartverket.no where possible and to the licence, and say that the data has been changed."}, "credit": "© Kartverket"},
+    {"what": {"en": "Towns, villages and districts"}, "name": "Kartverket, the central place name register (SSR)", "url": "https://www.kartverket.no/", "licence": "CC BY 4.0", "licenceUrl": "https://creativecommons.org/licenses/by/4.0/", "demands": {"en": "Say that all place names are from SSR, “© Kartverket”, with a link to kartverket.no and to the licence, and that the data has been changed."}, "credit": "All place names are from SSR © Kartverket"},
+    {"what": {"en": "Residents of urban areas (table 04859), and kommuner, urban areas and economic regions (Klass), for the city areas and the parts of the country"}, "name": "Statistics Norway (SSB)", "url": "https://www.ssb.no/", "licence": "CC BY 4.0", "licenceUrl": "https://creativecommons.org/licenses/by/4.0/", "demands": {"en": "Credit Statistics Norway (SSB), with a link to www.ssb.no where possible and to the licence, and say that the data has been changed. Do not suggest that SSB endorses the use."}, "credit": "Statistics Norway (SSB)"},
+    {"what": {"en": "Airports"}, "name": "OurAirports", "url": "https://ourairports.com/", "licence": "Unlicense", "licenceUrl": "https://github.com/davidmegginson/ourairports-data/blob/main/LICENSE", "demands": {"en": "Nothing."}, "credit": "OurAirports"}
+  ]
+}
