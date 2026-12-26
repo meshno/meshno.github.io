@@ -1528,7 +1528,8 @@
      "required": [
       "place",
       "coordinates",
-      "region"
+      "regions",
+      "friend"
      ],
      "properties": {
       "place": {
@@ -1542,8 +1543,33 @@
         "type": "number"
        }
       },
-      "region": {
-       "$ref": "#/$defs/tag"
+      "regions": {
+       "type": "array",
+       "minItems": 3,
+       "items": {
+        "$ref": "#/$defs/tag"
+       }
+      },
+      "friend": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "place",
+        "coordinates"
+       ],
+       "properties": {
+        "place": {
+         "type": "string"
+        },
+        "coordinates": {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number"
+         }
+        }
+       }
       }
      }
     },

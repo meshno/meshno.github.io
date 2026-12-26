@@ -105,7 +105,7 @@
   "examples": {
     "place": "Gilleleje",
     "coordinates": "56.1217, 12.3108",
-    "story": {"place": "Aarhus", "coordinates": [56.176, 10.164], "region": "dk-aarhus"}
+    "story": {"place": "Aarhus", "coordinates": [56.176, 10.164], "regions": ["dk-aarhus", "dk-mj", "dk"], "friend": {"place": "Skagen", "coordinates": [57.734, 10.592]}}
   },
   "sources": [
     {"what": {"en": "Areas, which postcodes have a layer, channels and settings"}, "name": "meshguide.dk", "url": "https://meshguide.dk/", "licence": "WTFPL 2", "licenceUrl": "https://github.com/twinoak/meshguide.dk/blob/main/LICENSE", "demands": {"en": "Nothing."}, "credit": "meshguide.dk"},

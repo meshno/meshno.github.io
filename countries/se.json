@@ -73,7 +73,7 @@
   "examples": {
     "place": "Skärholmen",
     "coordinates": "59.2784, 17.8988",
-    "story": {"place": "Göteborg", "coordinates": [57.694, 11.975], "region": "se1480"}
+    "story": {"place": "Göteborg", "coordinates": [57.694, 11.975], "regions": ["se1480", "se14", "se"], "friend": {"place": "Mora", "coordinates": [61.009, 14.544]}}
   },
   "sources": [
     {"what": {"en": "Names and codes of kommuner and län"}, "name": "Statistics Sweden (SCB)", "url": "https://www.scb.se/", "licence": "CC0 1.0", "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "demands": {"en": "Nothing. SCB need not be named, and is not to be named as the source of what others have made from its data."}},

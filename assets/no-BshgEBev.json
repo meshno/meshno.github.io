@@ -79,7 +79,7 @@
     "name": "Sandvika",
     "callSign": "LA1ABC",
     "reach": {"place": "Bodø", "coordinates": [67.2804, 14.4049]},
-    "story": {"place": "Trondheim", "coordinates": [63.4, 10.434], "region": "no-5001"}
+    "story": {"place": "Trondheim", "coordinates": [63.4, 10.434], "regions": ["no-5001", "no-50", "no-midt", "no"], "friend": {"place": "Arendal", "coordinates": [58.465, 8.778]}}
   },
   "sources": [
     {"what": {"en": "Kommuner, fylker, the coast and postcode areas, with their names"}, "name": "Kartverket, through Geonorge", "url": "https://www.geonorge.no/", "licence": "CC BY 4.0", "licenceUrl": "https://creativecommons.org/licenses/by/4.0/", "demands": {"en": "Show “© Kartverket”, with a link to kartverket.no where possible and to the licence, and say that the data has been changed."}, "credit": "© Kartverket"},
